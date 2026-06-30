@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Crypto Lab</title>
+
+<style>
+
+/* 🌌 BODY */
+body {
+    margin: 0;
+    font-family: Arial;
+    overflow-x: hidden;
+    background: radial-gradient(circle at left, #a296b8, #0a0613);
+}
+
+/* 🌐 GRID BACKGROUND */
+.grid {
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+
+    background-size: 60px 60px;
+    animation: moveGrid 20s linear infinite;
+    z-index: -2;
+}
+
+@keyframes moveGrid {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(-60px,-60px); }
+}
+
+/* 🌊 BACKGROUND WAVES */
+.home-bg-waves {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.home-wave {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, #e0b3ff22, transparent 60%);
+    border-radius: 40%;
+    animation: waveMove 25s linear infinite;
+}
+
+.home-wave:nth-child(2) { animation-duration: 30s; }
+.home-wave:nth-child(3) { animation-duration: 35s; }
+
+@keyframes waveMove {
+    0% { transform: rotate(0deg) translate(-10%, -10%); }
+    100% { transform: rotate(360deg) translate(-10%, -10%); }
+}
+
+/* 🧠 HEADER */
+.home-header {
+    text-align: center;
+    margin-top: 90px;
+}
+
+.home-title {
+    font-size: 50px;
+    color: #e0b3ff;
+    text-shadow: 0 0 20px #e0b3ff;
+}
+
+.home-subtitle {
+    color: #b6a8be;
+}
+
+/* 🧩 GRID */
+.home-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    padding: 50px;
+
+    perspective: 1000px;
+}
+
+/* 📦 CARD */
+.home-card {
+    background: linear-gradient(135deg, rgba(224,179,255,0.12), rgba(0,0,0,0.25));
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+
+    border: 1px solid rgba(224,179,255,0.3);
+
+    transition: 0.4s;
+    transform-style: preserve-3d;
+
+    opacity: 0;
+    transform: translateY(60px);
+    animation: showCards 1s forwards;
+}
+
+/* ظهور */
+@keyframes showCards {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* delay */
+.home-card:nth-child(1){animation-delay:0.1s;}
+.home-card:nth-child(2){animation-delay:0.2s;}
+.home-card:nth-child(3){animation-delay:0.3s;}
+.home-card:nth-child(4){animation-delay:0.4s;}
+.home-card:nth-child(5){animation-delay:0.5s;}
+.home-card:nth-child(6){animation-delay:0.6s;}
+.home-card:nth-child(7){animation-delay:0.7s;}
+.home-card:nth-child(8){animation-delay:0.8s;}
+.home-card:nth-child(9){animation-delay:0.9s;}
+
+/* 💥 3D HOVER */
+.home-card:hover {
+    transform: rotateY(10deg) rotateX(10deg) scale(1.05);
+    box-shadow: 0 0 25px #e0b3ff, 0 0 50px #9b95a0;
+}
+a.home-card {
+    text-decoration: none;
+    display: block;
+    color: inherit;
+}
+
+/* 💜 ICON */
+.home-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+    color: #cbabe0;
+    text-shadow: 0 0 10px #38313d;
+}
+
+/* TEXT */
+.home-card h2 {
+    color: #e0b3ff;
+}
+
+.home-card p {
+    color: #ccc;
+}/* NAVBAR */
+.navbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:60px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 40px;
+backdrop-filter:blur(10px);
+z-index:999;
+animation: fadeDown 1s ease;
+}
+
+.nav-links{
+display:flex;
+gap:30px;
+list-style:none;
+}
+
+.nav-links a{
+text-decoration:none;
+color:white;
+padding:8px 15px;
+border-radius:20px;
+transition:.3s;
+}
+
+.nav-links a:hover{
+background:#e0b3ff;
+color:#0a0613;
+}
+
+
+</style>
+</head>
+
+<body>
+<nav class="navbar">
+  <div class="logo">Crypto</div>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="algo.html">Algorithms</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+  </ul>
+  <div class="menu-icon">☰</div>
+</nav>
+
+<!-- 🌐 GRID -->
+<div class="grid"></div>
+
+<!-- 🌊 WAVES -->
+<div class="home-bg-waves">
+    <div class="home-wave"></div>
+    <div class="home-wave"></div>
+    <div class="home-wave"></div>
+</div>
+
+<!-- 🧠 TITLE -->
+<div class="home-header">
+    <h1 class="home-title">Our Algorithms</h1>
+    <p class="home-subtitle">Choose any algorithm to learn , understand and experiment</p>
+</div>
+
+<!-- 📦 CARDS -->
+<main class="home-container">
+
+    <a href="techniques/ceasar/ceasar.html" class="home-card">
+    <div class="home-icon">C</div>
+    <h2>Caesar</h2>
+    <p>Simple shift encryption</p>
+</a>
+
+<a href="techniques/vigenere%20cipher/vegenere.html" class="home-card">
+    <div class="home-icon">V</div>
+    <h2>Vigenere</h2>
+    <p>Key-based encryption</p>
+</a>
+
+<a href="techniques/affine/affine.html" class="home-card">
+    <div class="home-icon">A</div>
+    <h2>Affine</h2>
+    <p>Math-based cipher</p>
+</a>
+
+<a href="techniques/hill/index.html" class="home-card">
+    <div class="home-icon">H</div>
+    <h2>Hill</h2>
+    <p>Matrix encryption</p>
+</a>
+
+
+
+<a href="techniques/otp/otp.html" class="home-card">
+    <div class="home-icon">O</div>
+    <h2>OTP</h2>
+    <p>Ultra secure</p>
+</a>
+
+<a href="techniques/rsa/rsa.html" class="home-card">
+    <div class="home-icon">R</div>
+    <h2>RSA</h2>
+    <p>Public key encryption</p>
+</a>
+
+<a href="techniques/new%20des/des.html" class="home-card">
+    <div class="home-icon">D</div>
+    <h2>DES</h2>
+    <p>Block cipher system</p>
+</a>
+
+
+<a href="techniques/rail%20fence/rail.html" class="home-card">
+    <div class="home-icon">RF</div>
+    <h2>Rail Fence</h2>
+    <p>Transposition cipher using zigzag pattern</p>
+</a>
+<a href="techniques/columner/columner.html" class="home-card">
+    <div class="home-icon">⏹</div>
+    <h2>Columnar</h2>
+    <p>Column-based transposition encryption</p>
+</a>
+<a href="techniques/hash/hash.html" class="home-card">
+    <div class="home-icon">#</div>
+    <h2>Hash</h2>
+    <p>One-way function</p>
+</a>
+<a href="techniques/aes/aes.html" class="home-card">
+    <div class="home-icon">E</div>
+    <h2>AES</h2>
+    <p>Advanced encryption</p>
+</a>
+<a href="techniques/diffie%20hellman/diffie_hellman.html" class="home-card">
+    <div class="home-icon">DH</div>
+    <h2>Diffie-Hellman</h2>
+    <p>Diffie-Hellman</p>
+</a>
+<a href="techniques/substitution/substitution.html" class="home-card">
+    <div class="home-icon">S</div>
+    <h2>SUBSTITUTION</h2>
+    <p>secure every byte</p>
+</a>
+</main>
+
+<script>
+
+/* 🚀 NAVIGATION FIX */
+function goTo(technique) {
+    console.log("going to:", technique);
+    window.location.href = "techniques/" + technique + "/" + technique + ".html";
+}
+</script>
+
+</body>
+</html>

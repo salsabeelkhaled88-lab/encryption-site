@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact | Crypto Lab</title>
+<style>
+
+:root {
+  --neon: #e0b3ff;
+  --text: #e8faff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at left, #594f6b, #0a0613);
+  font-family: Arial;
+  overflow-x: hidden;
+  color: var(--text);
+}
+
+/* GRID */
+.grid {
+  position: fixed;
+  inset: 0;
+  width: 200%;
+  height: 200%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+  z-index: -3;
+}
+@keyframes moveGrid { 0% { transform: translate(0,0); } 100% { transform: translate(-60px,-60px); } }
+
+/* GLOW */
+.glow {
+  position: fixed;
+  top: 10%;
+  left: 10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(255,255,255,0.2), transparent 70%);
+  filter: blur(100px);
+  animation: glowMove 10s ease-in-out infinite alternate;
+  z-index: -2;
+}
+@keyframes glowMove { 0% { transform: translate(-150px,-100px); } 100% { transform: translate(200px,150px); } }
+
+/* DOTS */
+.dots { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+.dot { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.15); animation: float 6s ease-in-out infinite; }
+.dot.small { width: 4px; height: 4px; }
+.dot.medium { width: 6px; height: 6px; }
+.dot.big { width: 10px; height: 10px; }
+.dot:nth-child(1) { top: 10%; left: 15%; }
+.dot:nth-child(2) { top: 20%; left: 70%; }
+.dot:nth-child(3) { top: 5%; left: 50%; }
+.dot:nth-child(4) { top: 85%; left: 20%; }
+.dot:nth-child(5) { top: 90%; left: 60%; }
+.dot:nth-child(6) { top: 80%; left: 80%; }
+.dot:nth-child(7) { top: 75%; left: 40%; }
+.dot:nth-child(8) { top: 15%; left: 85%; }
+@keyframes float { 0% { transform: translateY(0); opacity:.6; } 50% { transform: translateY(-20px); opacity:1; } 100% { transform: translateY(0); opacity:.6; } }
+
+/* LOCKS */
+.locks { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.lock { position: absolute; width: 70px; height: 200px; opacity: .25; filter: drop-shadow(0 0 20px #e0b3ff); animation: pulse 3s infinite; }
+@keyframes pulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.05); } }
+.lock1 { top: 8%; left: 8%; width: 100px; height: 200px; opacity: .3; }
+.lock2 { top: 18%; left: 92%; width: 80px; height: 180px; opacity: .25; }
+.lock3 { top: 55%; left: 5%; width: 70px; height: 200px; opacity: .4; }
+.lock4 { top: 70%; left: 90%; width: 90px; height: 220px; opacity: .3; }
+.lock5 { top: 85%; left: 30%; width: 60px; height: 150px; opacity: .2; }
+
+/* NAVBAR */
+.navbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:60px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 40px;
+backdrop-filter:blur(10px);
+z-index:999;
+animation: fadeDown 1s ease;
+}
+
+.nav-links{
+display:flex;
+gap:30px;
+list-style:none;
+}
+
+.nav-links a{
+text-decoration:none;
+color:white;
+padding:8px 15px;
+border-radius:20px;
+transition:.3s;
+}
+
+.nav-links a:hover{
+background:#e0b3ff;
+color:#0a0613;
+}
+
+
+/* PAGE */
+.page-wrap {
+  position: relative;
+  z-index: 2;
+  padding: 140px 8vw 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1.page-title {
+  font-family: Georgia;
+  font-size: clamp(36px, 6vw, 70px);
+  letter-spacing: 3px;
+  color: var(--text);
+  text-shadow: 0 0 5px #fff, 0 0 10px #716c74, 0 0 20px #b38cd9, 0 0 40px #b0a2ba, 0 0 80px #573d69;
+  opacity: 0; transform: translateY(60px);
+  animation: rise 1s forwards;
+  margin-bottom: 10px;
+}
+.subtitle {
+  color: #b6a8be;
+  font-size: clamp(14px, 1.5vw, 20px);
+  opacity: 0;
+  animation: fade 1.5s forwards .5s;
+  margin-bottom: 50px;
+  max-width: 700px;
+  line-height: 1.6;
+}
+@keyframes rise { to { opacity:1; transform: translateY(0); } }
+@keyframes fade { to { opacity:1; } }
+
+/* LAYOUT: form + info side by side */
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 35px;
+}
+@media (max-width: 850px) {
+  .contact-layout { grid-template-columns: 1fr; }
+}
+
+.section-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(224,179,255,0.2);
+  border-radius: 20px;
+  padding: 35px;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(40px);
+  animation: cardRise .8s ease forwards;
+  box-shadow: 0 0 25px rgba(224,179,255,0.05);
+  transition: .3s;
+}
+.section-card:hover { border-color: rgba(224,179,255,0.5); box-shadow: 0 0 30px rgba(224,179,255,0.2); }
+@keyframes cardRise { to { opacity:1; transform: translateY(0); } }
+
+.section-card h2 {
+  color: var(--neon);
+  font-family: Georgia;
+  letter-spacing: 1px;
+  margin-top: 0;
+  text-shadow: 0 0 12px rgba(224,179,255,0.5);
+}
+
+/* FORM */
+.form-group { margin-bottom: 22px; }
+.form-group label {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #cfc4d6;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(224,179,255,0.3);
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+  font-family: Arial;
+  font-size: 15px;
+  outline: none;
+  transition: .3s;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #e0b3ff;
+  box-shadow: 0 0 15px rgba(224,179,255,0.3);
+}
+.form-group textarea { resize: vertical; min-height: 130px; }
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 30px;
+  border: 2px solid #e0b3ff;
+  background: transparent;
+  color: #e0b3ff;
+  font-size: 15px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: .3s;
+}
+.submit-btn:hover {
+  background: #e0b3ff;
+  color: #0f1c3f;
+  box-shadow: 0 0 10px #e0b3ff, 0 0 30px #e0b3ff, 0 0 60px #e0b3ff;
+}
+
+.form-success {
+  display: none;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(150,255,180,0.4);
+  background: rgba(150,255,180,0.08);
+  color: #c7ffd9;
+  font-size: 14px;
+}
+
+/* INFO SIDE */
+.info-list { display: flex; flex-direction: column; gap: 22px; margin-bottom: 30px; }
+.info-item { display: flex; align-items: flex-start; gap: 14px; }
+.info-icon {
+  width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #e0b3ff, #6a4a8c);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: #26043d;
+  box-shadow: 0 0 15px rgba(224,179,255,0.5);
+}
+.info-text h4 { margin: 0 0 4px; color: var(--text); font-size: 15px; }
+.info-text p { margin: 0; color: #b6a8be; font-size: 14px; }
+
+.social-row { display: flex; gap: 14px; }
+.social-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(224,179,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  color: #e0b3ff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: .3s;
+  text-decoration: none;
+}
+.social-icon:hover {
+  background: #e0b3ff;
+  color: #0a0613;
+  box-shadow: 0 0 15px #e0b3ff;
+  transform: translateY(-4px);
+}
+
+/* TEAM STRIP */
+.team-strip-title {
+  text-align: center;
+  margin: 70px 0 25px;
+  color: var(--neon);
+  font-family: Georgia;
+  letter-spacing: 1px;
+  font-size: clamp(22px, 3vw, 32px);
+  text-shadow: 0 0 12px rgba(224,179,255,0.5);
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+}
+.team-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(224,179,255,0.2);
+  border-radius: 18px;
+  padding: 30px 20px;
+  text-align: center;
+  transition: .35s;
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  animation: cardRise .8s ease forwards;
+}
+.team-card.dev {
+  border-color: rgba(224,179,255,0.45);
+  box-shadow: 0 0 20px rgba(224,179,255,0.15);
+}
+.team-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  border-color: #e0b3ff;
+  box-shadow: 0 0 30px rgba(224,179,255,0.35);
+}
+.team-avatar {
+  width: 80px; height: 80px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 26px;
+  color: #26043d;
+  background: linear-gradient(45deg, #e0b3ff, #6a4a8c);
+  box-shadow: 0 0 20px rgba(224,179,255,0.5);
+}
+.team-card h3 { margin: 5px 0 5px; color: var(--text); font-size: 17px; }
+.team-role { color: #e0b3ff; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+
+/* DEV CARD (no avatar circle) */
+.dev-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(224,179,255,0.3);
+  border-radius: 18px;
+  padding: 35px 25px;
+  text-align: center;
+  transition: .35s;
+  opacity: 0;
+  transform: translateY(40px);
+  animation: cardRise .8s ease forwards;
+  box-shadow: 0 0 20px rgba(224,179,255,0.1);
+}
+.dev-card:hover {
+  transform: translateY(-10px);
+  border-color: #e0b3ff;
+  box-shadow: 0 0 30px rgba(224,179,255,0.35);
+}
+.dev-card h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-family: Georgia;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+.dev-role {
+  color: #e0b3ff;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.dev-socials {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.footer-note {
+  text-align: center;
+  color: #7c7187;
+  font-size: 13px;
+  margin-top: 60px;
+  padding-bottom: 30px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="grid"></div>
+<div class="glow"></div>
+
+<div class="dots">
+  <div class="dot small"></div>
+  <div class="dot medium"></div>
+  <div class="dot small"></div>
+  <div class="dot big"></div>
+  <div class="dot medium"></div>
+  <div class="dot small"></div>
+  <div class="dot big"></div>
+  <div class="dot medium"></div>
+</div>
+
+<div class="locks">
+  <svg class="lock lock1" viewBox="0 0 25 26"><path fill="#e0b3ff" d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+  <svg class="lock lock2" viewBox="0 0 25 26"><path fill="#e0b3ff" d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+  <svg class="lock lock3" viewBox="0 0 25 26"><path fill="#e0b3ff" d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+  <svg class="lock lock4" viewBox="0 0 25 26"><path fill="#e0b3ff" d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+  <svg class="lock lock5" viewBox="0 0 25 26"><path fill="#e0b3ff" d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+</div>
+
+<nav class="navbar">
+  <div class="logo">Crypto</div>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="algo.html">Algorithms</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+  </ul>
+  <div class="menu-icon">☰</div>
+</nav>
+
+<div class="page-wrap">
+
+  <h1 class="page-title">Get In Touch</h1>
+  <p class="subtitle">
+    Have a question about Crypto Lab, found a bug, or just want to talk
+    cryptography? Send us a message — the team behind the project would
+    love to hear from you.
+  </p>
+
+  <div class="contact-layout">
+
+    <!-- FORM -->
+    <div class="section-card" style="animation-delay:0.1s">
+      <h2>✉️ Send a Message</h2>
+      <form id="contactForm" onsubmit="return handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" placeholder="What's this about?" required>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Write your message here..." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">SEND MESSAGE →</button>
+        <div class="form-success" id="successMsg">✅ Thanks! Your message has been sent (demo only — connect a backend to make this live).</div>
+      </form>
+    </div>
+
+    <!-- INFO -->
+    <div class="section-card" style="animation-delay:0.2s">
+      <h2> General Info</h2>
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-icon">🏛️</div>
+          <div class="info-text">
+            <h4>Institution</h4>
+            <p>Faculty of Science — Computer science, Cryptography Course</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🕒</div>
+          <div class="info-text">
+            <h4>Response Time</h4>
+            <p>Usually within 24–48 hours</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="team-strip-title">Developed With Care By</h2>
+  <div class="team-grid">
+
+    <div class="dev-card" style="animation-delay:0.1s">
+      <h3>Salsabil Khaled Mawad</h3>
+      <div class="dev-role">Developer</div>
+      <div class="dev-socials">
+        <a href="https://www.facebook.com/share/19D2bAvnEy/" class="social-icon" title="Facebook">f</a>
+        <a href="https://www.linkedin.com/in/salsabil-khaled-942231381 " class="social-icon" title="LinkedIn">in</a>
+        <a href="mailto: salsabeelkhaled88@gmail.com" class="social-icon" title="Email">@</a>
+      </div>
+    </div>
+
+    <div class="dev-card" style="animation-delay:0.2s">
+      <h3>Hana Essam El-Morsy</h3>
+      <div class="dev-role">Developer</div>
+      <div class="dev-socials">
+        <a href="https://www.facebook.com/share/1BQ6uJGiHb/" class="social-icon" title="Facebook">f</a>
+        <a href="#" class="social-icon" title="LinkedIn">in</a>
+        <a href="mailto:hana@example.com" class="social-icon" title="Email">@</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    © 2026 Crypto Lab — Cryptography 
+  </div>
+
+</div>
+
+<script>
+function handleSubmit(e) {
+  e.preventDefault();
+  document.getElementById('successMsg').style.display = 'block';
+  document.getElementById('contactForm').reset();
+  return false;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <title>home_page</title>
+  </head>
+  <style>
+
+    :root {
+  --neon: #e0b3ff;
+  --text: #e8faff;
+}
+
+body {
+ 
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: left;
+  align-items: center;
+  background: radial-gradient(circle at left, #594f6b, #0a0613);
+  font-family: Arial;
+  overflow-x:hidden;
+  overflow-y: auto;
+}
+.container{
+  margin-top: -50px;
+ margin-left: -25px;
+}
+    /* ------------------------------
+   GRID
+--------------------------------*/
+    .grid {
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: moveGrid 20s linear infinite;
+    }
+
+    @keyframes moveGrid {
+      0% {
+        transform: translate(0, 0);
+      }
+      100% {
+        transform: translate(-60px, -60px);
+      }
+    }
+
+    /* ------------------------------
+   ✨ Glow
+--------------------------------*/
+    .glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.2),
+        transparent 70%
+      );
+      filter: blur(100px);
+      animation: glowMove 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowMove {
+      0% {
+        transform: translate(-150px, -100px);
+      }
+      100% {
+        transform: translate(200px, 150px);
+      }
+    }
+
+    /* ------------------------------
+   🔵 DOTS LAYER
+--------------------------------*/
+    .dots {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* sizes */
+    .dot.small {
+      width: 4px;
+      height: 4px;
+    }
+    .dot.medium {
+      width: 6px;
+      height: 6px;
+    }
+    .dot.big {
+      width: 10px;
+      height: 10px;
+    }
+
+    /* positions فوق وتحت */
+    .dot:nth-child(1) {
+      top: 10%;
+      left: 15%;
+    }
+    .dot:nth-child(2) {
+      top: 20%;
+      left: 70%;
+    }
+    .dot:nth-child(3) {
+      top: 5%;
+      left: 50%;
+    }
+    .dot:nth-child(4) {
+      top: 85%;
+      left: 20%;
+    }
+    .dot:nth-child(5) {
+      top: 90%;
+      left: 60%;
+    }
+    .dot:nth-child(6) {
+      top: 80%;
+      left: 80%;
+    }
+    .dot:nth-child(7) {
+      top: 75%;
+      left: 40%;
+    }
+    .dot:nth-child(8) {
+      top: 15%;
+      left: 85%;
+    }
+
+    /* حركة */
+    @keyframes float {
+      0% {
+        transform: translateY(0);
+        opacity: 0.6;
+      }
+      50% {
+        transform: translateY(-20px);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 0.6;
+      }
+    }
+
+    h1 {
+  font-family: Georgia;
+  margin-left: 60px;
+  font-size: clamp(40px, 8vw, 100px);
+  color: var(--text);
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+  opacity: 0;
+  transform: translateY(200px);
+  animation: rise 1.5s forwards;
+}
+
+p {
+  font-size: clamp(14px, 2vw, 90px);
+  margin-left: clamp(70px, 5vw, 90px);
+  margin-top: 60px;
+
+  color: #b6a8be;
+  opacity: 0;
+  animation: fade 2s forwards 1s;
+}
+
+@keyframes rise {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  to { opacity: 1; }
+}
+
+    .lock1 {
+      position: absolute;
+      top: 8%;
+      left: 10%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 200px;
+      opacity: 0.3;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock2 {
+      position: absolute;
+      top: 20%;
+      left: 28%;
+      transform: translate(-50%, -50%);
+      width: 70px;
+      height: 200px;
+      opacity: 0.25;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+    .lock3 {
+      position: absolute;
+      top: 60%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70px;
+      height: 200px;
+      opacity: 0.5;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock4 {
+      position: absolute;
+      top: 70%;
+      left: 20%;
+      transform: translate(-50%, -50%);
+      width: 180px;
+      height: 300px;
+      opacity: 0.25;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock5 {
+      position: absolute;
+      top: 70%;
+      left: 70%;
+      transform: translate(-50%, -50%);
+      width: 160px;
+      height: 300px;
+      opacity: 0.6;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock6 {
+      position: absolute;
+      top: 80%;
+      left: 80%;
+      transform: translate(-50%, -50%);
+      width: 70px;
+      height: 250px;
+      opacity: 0.7;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock7 {
+      position: absolute;
+      top: 35%;
+      left: 60%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 250px;
+      opacity: 0.8;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock8 {
+      position: absolute;
+      top: 20%;
+      left: 70%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 250px;
+      opacity: 0.4;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock9 {
+      position: absolute;
+      top: 9%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 180px;
+      height: 300px;
+      opacity: 0.4;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock10 {
+      position: absolute;
+      top: 50%;
+      left: 97%;
+      transform: translate(-50%, -50%);
+      width: 59px;
+      height: 200px;
+      opacity: 0.7;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock11 {
+      position: absolute;
+      top: 70%;
+      left: 90%;
+      transform: translate(-50%, -50%);
+      width: 160px;
+      height: 290px;
+      opacity: 0.45;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .lock12 {
+      position: absolute;
+      top: 10%;
+      left: 90%;
+      transform: translate(-50%, -50%);
+      width: 140px;
+      height: 240px;
+      opacity: 0.25;
+      filter: drop-shadow(0 0 20px #e0b3ff);
+      z-index: 1;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+    .locks{
+      z-index: -1;
+    }
+    .btn {position: absolute;
+  right: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(150px, 20vw, 250px);
+  height: clamp(80px, 10vh, 100px);
+  color: #e0b3ff;
+  background: transparent;
+  border: 2px solid #e0b3ff;
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 3px;
+  transition: 0.3s;
+  z-index: 10;
+    }
+
+    .btn:hover {
+      background: #e0b3ff;
+      color: #0f1c3f;
+      box-shadow:
+        0 0 10px #e0b3ff,
+        0 0 30px #e0b3ff,
+        0 0 60px #e0b3ff;
+    }
+
+    /* ------------------------------
+   ANIMATIONS (زي ما هي)
+--------------------------------*/
+    @keyframes rise {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fade {
+      to {
+        opacity: 1;
+      }
+    }
+    
+  .bottom-icons {
+  position:absolute;
+  bottom: 0px;   /* تحت الشاشة */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 50px;
+}
+
+.icon {
+  width: 70px;
+  font-size: 30px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #d6cbda, #26043d76);
+  color: #26043d76;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor:crosshair;
+  position: relative;
+  transition: 0.3s;
+  
+    opacity: 0;
+  transform: translateY(100px);
+  animation: slideUp 1s ease forwards;
+}
+@keyframes slideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.icon:nth-child(1) {
+  animation-delay: 0.5s;
+}
+.icon:nth-child(2) {
+  animation-delay: 0.7s;
+}
+.icon:nth-child(3) {
+  animation-delay: 1.0s;
+}
+.icon:nth-child(4) {
+  animation-delay: 1.4s;
+}
+
+.icon:hover {
+  transform: scale(1.5);
+  box-shadow: 0 0 15px #e0b3ff;
+  box-shadow: 
+    0 0 15px #e0b3ff,
+    0 0 40px #e0b3ff;
+  transform: scale(1.4);
+}
+
+/* الكلام اللي بيظهر */
+.icon::after {
+  content: attr(data-text);
+  position: absolute;
+  top:15px;
+  background: whitesmoke;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  opacity: 0;
+  transition: 0.3s;
+  width: 90px;
+  height: 40px;
+
+
+}
+
+.icon:hover::after {
+  opacity: 1;
+  top: -10px;
+}
+/* NAVBAR ONLY - isolated */
+/* NAVBAR */
+.navbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:60px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 40px;
+backdrop-filter:blur(10px);
+z-index:999;
+animation: fadeDown 1s ease;
+}
+
+.nav-links{
+display:flex;
+gap:30px;
+list-style:none;
+}
+
+.nav-links a{
+text-decoration:none;
+color:white;
+padding:8px 15px;
+border-radius:20px;
+transition:.3s;
+}
+
+.nav-links a:hover{
+background:#e0b3ff;
+color:#0a0613;
+}
+
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .navbar .nav-links {
+    display: none;
+  }
+
+  .navbar .menu-icon {
+    display:contents;
+  }
+}
+
+  </style>
+  <body>
+<nav class="navbar">
+  <div class="logo">Crypto</div>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="algo.html">Algorithms</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+  </ul>
+  <div class="menu-icon">☰</div>
+</nav>
+
+    <div class="grid"></div>
+    <div class="glow"></div>
+
+    <div class="dots">
+      <div class="dot small"></div>
+      <div class="dot medium"></div>
+      <div class="dot small"></div>
+      <div class="dot big"></div>
+      <div class="dot medium"></div>
+      <div class="dot small"></div>
+      <div class="dot big"></div>
+      <div class="dot medium"></div>
+    </div>
+    <div class="locks">
+      <svg class="lock1" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock2" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock3" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock4" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock5" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock6" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock7" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock8" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock9" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock10" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock11" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+      <svg class="lock12" viewBox="0 0 25 2">
+        <path
+          fill="#e0b3ff"
+          d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"
+        />
+      </svg>
+    </div>
+    <div class="container">
+      <h1>
+        Cryptography <br />
+        Algorithms
+      </h1>
+
+      <p>
+        Secure data through encryption,decryption, and advanced security
+        techniques.
+      </p>
+    </div>
+    <a
+      href="algo.html"
+    >
+      <button class="btn">TECHNIQUES →</button>
+    </a>
+    </div>
+<div class="icons-frame">
+    <div class="bottom-icons">
+  <div class="icon" data-text="HANA ESSAM EL-MORSY ">H</div>
+  <div class="icon" data-text="SALSABIL KHALED MAWAD">S</div>
+</div>
+
+
+  </body>
+</html>
