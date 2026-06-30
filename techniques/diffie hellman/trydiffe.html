@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diffie-Hellman Key Exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at center, #a296b8, #0a0613);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 40px;
+  overflow-x: hidden;
+}
+
+/* MOVING GRID */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+}
+@keyframes moveGrid { 100% { transform: translate(-60px,-60px); } }
+
+/* HEADER */
+.header {
+  text-align: center;
+  margin-bottom: 28px;
+  animation: fadeDown 1s ease;
+}
+.header h1 {
+  font-size: clamp(26px, 5vw, 46px);
+  color: #dec6f7;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+}
+.header p {
+  font-size: clamp(13px, 2.5vw, 17px);
+  color: #d7bde2;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: intro 1.5s ease forwards;
+  margin-top: 6px;
+}
+@keyframes intro { to { opacity:1; transform:translateY(0); } }
+@keyframes fadeDown {
+  from { opacity:0; transform:translateY(-40px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(40px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ────────── CARD CONTAINER ────────── */
+.wrapper {
+  width: 100%;
+  max-width: 520px;
+  perspective: 1400px;
+}
+
+.card-container {
+  position: relative;
+  width: 100%;
+  min-height: 600px;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* GLOW BORDER */
+.card-container::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, transparent, #302538, #573d69, #b38cd9, transparent);
+  background-size: 300% 100%;
+  animation: borderRotate 4s linear infinite;
+  filter: blur(40px);
+  z-index: -1;
+}
+@keyframes borderRotate { 100% { background-position:300% 0%; } }
+
+.card-container.flip { transform: rotateY(180deg); }
+
+/* CARD FACE */
+.card {
+  position: absolute;
+  width: 100%;
+  min-height: 600px;
+  background: radial-gradient(circle at center, #1d1629, #605775b1);
+  border-radius: 22px;
+  padding: 24px 22px 28px;
+  color: #b38cd9;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+  animation: fadeUp 1.5s ease;
+}
+.card.back { transform: rotateY(180deg); }
+
+/* FLIP BUTTON */
+.toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #cea6ca;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+  z-index: 10;
+}
+.toggle:hover { transform: scale(1.15); box-shadow: 0 0 12px #e0b3ff; }
+
+/* CARD TITLE */
+.card-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #e0b3ff;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+.card-title span {
+  font-size: 12px;
+  display: block;
+  color: rgba(224,179,255,0.5);
+  letter-spacing: 1px;
+  margin-top: 2px;
+  font-weight: 400;
+  text-transform: none;
+}
+
+/* SECTION LABEL */
+.label {
+  font-size: 11px;
+  color: rgba(224,179,255,0.55);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  margin-top: 14px;
+}
+.label:first-child { margin-top: 0; }
+
+/* INPUT */
+input[type="number"], input[type="text"] {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(179,140,217,0.2);
+  background: #3f384f5a;
+  color: #e0b3ff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+  box-shadow:
+    inset 0 0 5px #716e6e,
+    inset 0 0 10px #bb98cf,
+    inset 0 0 20px #2b2432;
+}
+input:focus {
+  border-color: #b38cd9;
+  box-shadow:
+    inset 0 0 5px #716e6e,
+    inset 0 0 12px #b38cd9,
+    0 0 10px rgba(179,140,217,0.3);
+}
+input::placeholder { color: rgba(160,120,180,0.5); }
+
+/* TWO-COL GRID */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+/* RANDOM BTN */
+.rand-btn {
+  background: rgba(179,140,217,0.15);
+  border: 1px solid rgba(179,140,217,0.3);
+  color: #e0b3ff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.2s;
+  margin-top: 5px;
+  font-family: 'Poppins', sans-serif;
+}
+.rand-btn:hover { background: rgba(179,140,217,0.3); transform: scale(1.04); }
+.rand-btn:active { transform: scale(0.95); }
+
+/* RUN BUTTON */
+.run {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 50px;
+  border: 1px solid #b38cd9;
+  background: transparent;
+  color: #e0b3ff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.4s;
+  letter-spacing: 1px;
+}
+.run:hover { background: #b38cd9; color: #0a0613; box-shadow: 0 0 20px #b38cd9; }
+
+/* STEPS OUTPUT */
+.steps-out {
+  margin-top: 14px;
+  display: none;
+}
+.steps-out.show { display: block; }
+
+.step-row {
+  background: rgba(179,140,217,0.1);
+  border-left: 3px solid #b38cd9;
+  border-radius: 0 10px 10px 0;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  font-family: 'Courier New', monospace;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.step-row.visible { opacity: 1; transform: translateX(0); }
+.step-row .slbl {
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  color: rgba(224,179,255,0.5);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.secret-box {
+  background: rgba(179,140,217,0.2);
+  border: 1px solid rgba(224,179,255,0.35);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+  margin-top: 10px;
+  opacity: 0;
+  transition: opacity 0.5s 0.3s;
+}
+.secret-box.visible { opacity: 1; }
+.secret-box .s-val {
+  font-size: 28px;
+  font-weight: 700;
+  color: #e0b3ff;
+  font-family: 'Courier New', monospace;
+  text-shadow: 0 0 15px #e0b3ff;
+}
+.secret-box .s-lbl {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 4px;
+}
+
+/* ── BACK SIDE: INFO ── */
+.info-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  flex: 1;
+  min-width: 70px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(179,140,217,0.25);
+  background: transparent;
+  color: rgba(224,179,255,0.6);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.3s;
+  text-align: center;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: rgba(179,140,217,0.25);
+  color: #e0b3ff;
+  border-color: #b38cd9;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* MATH DISPLAY */
+.math-block {
+  background: rgba(75,11,88,0.45);
+  border: 1px solid rgba(224,179,255,0.15);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.9;
+  margin-bottom: 10px;
+}
+.math-block .mh { color: #e0b3ff; font-weight: 700; }
+.math-block .mc { color: rgba(224,179,255,0.4); font-size: 11px; }
+
+/* FLOW MINI */
+.mini-flow { margin: 0; }
+.mf-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: rgba(179,140,217,0.08);
+  border-left: 2px solid #b38cd9;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.8);
+  transition: 0.3s;
+}
+.mf-item:hover { background: rgba(179,140,217,0.18); transform: translateX(4px); }
+.mf-num {
+  width: 22px; height: 22px;
+  min-width: 22px;
+  background: rgba(179,140,217,0.35);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #e0b3ff;
+}
+.mf-arrow { color: #b38cd9; font-size: 14px; text-align: center; margin: 2px 0 2px 22px; }
+
+/* ERROR */
+.err { color: #ff9aad; font-size: 12px; margin-top: 6px; min-height: 16px; text-align: center; }
+
+/* ── KEY BANNER ── */
+.key-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  transition: 0.4s;
+  border: 1px solid;
+}
+.key-banner.no-key {
+  background: rgba(75,11,88,0.25);
+  border-color: rgba(224,179,255,0.12);
+}
+.key-banner.has-key {
+  background: rgba(125,255,176,0.07);
+  border-color: rgba(125,255,176,0.3);
+  box-shadow: 0 0 16px rgba(125,255,176,0.1);
+}
+.kb-icon { font-size: 26px; }
+.kb-label {
+  font-size: 10px;
+  color: rgba(224,179,255,0.5);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.kb-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e0b3ff;
+  font-family: 'Courier New', monospace;
+}
+.key-banner.has-key .kb-val { color: #7dffb0; text-shadow: 0 0 10px #7dffb0; }
+.kb-hint { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+.key-banner.has-key .kb-hint { color: rgba(125,255,176,0.55); }
+
+/* ── MODE TOGGLE ── */
+.mode-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 20px;
+  border: 1px solid rgba(179,140,217,0.25);
+  background: transparent;
+  color: rgba(224,179,255,0.5);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.mode-btn.active {
+  background: rgba(179,140,217,0.25);
+  color: #e0b3ff;
+  border-color: #b38cd9;
+}
+.mode-btn:hover:not(.active) { background: rgba(179,140,217,0.1); color: #e0b3ff; }
+
+/* ── TEXTAREA ── */
+textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(179,140,217,0.2);
+  background: #3f384f5a;
+  color: #e0b3ff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  outline: none;
+  resize: none;
+  transition: 0.3s;
+  box-shadow: inset 0 0 5px #716e6e, inset 0 0 10px #bb98cf, inset 0 0 20px #2b2432;
+}
+textarea:focus {
+  border-color: #b38cd9;
+  box-shadow: inset 0 0 5px #716e6e, inset 0 0 12px #b38cd9, 0 0 10px rgba(179,140,217,0.3);
+}
+textarea::placeholder { color: rgba(160,120,180,0.45); }
+
+/* ── SHIFT ROW ── */
+.shift-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+.shift-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #3f384f5a;
+  border: 1px solid rgba(179,140,217,0.2);
+  border-radius: 12px;
+  padding: 8px 14px;
+  margin-top: 5px;
+}
+.shift-display span {
+  font-size: 22px;
+  font-weight: 700;
+  color: #e0b3ff;
+  font-family: 'Courier New', monospace;
+  min-width: 32px;
+  text-align: center;
+}
+.key-btn-sm {
+  background: rgba(179,140,217,0.2);
+  border: none;
+  color: #e0b3ff;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  transition: 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.key-btn-sm:hover { background: rgba(179,140,217,0.4); transform: scale(1.1); }
+.key-btn-sm:active { transform: scale(0.9); }
+
+/* ── ALPHA TOGGLE ── */
+.alpha-toggle {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+.alpha-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(179,140,217,0.2);
+  background: transparent;
+  color: rgba(224,179,255,0.5);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.alpha-btn.active {
+  background: rgba(179,140,217,0.25);
+  color: #e0b3ff;
+  border-color: #b38cd9;
+}
+
+/* ── CAESAR OUTPUT ── */
+.caesar-out {
+  background: rgba(75,11,88,0.45);
+  border: 1px solid rgba(224,179,255,0.2);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  color: #7dffb0;
+  letter-spacing: 2px;
+  word-break: break-all;
+  line-height: 1.7;
+  text-shadow: 0 0 8px rgba(125,255,176,0.4);
+  min-height: 48px;
+}
+
+/* ── SHIFT PREVIEW ── */
+.shift-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sp-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(75,11,88,0.35);
+  border-radius: 6px;
+  padding: 4px 6px;
+  min-width: 28px;
+  transition: 0.2s;
+}
+.sp-pair:hover { background: rgba(179,140,217,0.25); transform: translateY(-2px); }
+.sp-from { font-size: 10px; color: rgba(255,255,255,0.45); }
+.sp-arrow { font-size: 8px; color: #b38cd9; }
+.sp-to { font-size: 11px; color: #e0b3ff; font-weight: 600; }
+
+/* ── HOW NOTE ── */
+.how-note {
+  margin-top: 10px;
+  background: rgba(179,140,217,0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.6;
+}
+
+/* scrollable inside card */
+.card-scroll {
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #573d69 transparent;
+  padding-right: 2px;
+}
+.card-scroll::-webkit-scrollbar { width: 4px; }
+.card-scroll::-webkit-scrollbar-track { background: transparent; }
+.card-scroll::-webkit-scrollbar-thumb { background: #573d69; border-radius: 4px; }
+
+/* STATUS BADGE */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.badge-ok { background: rgba(100,220,150,0.15); color: #7dffb0; }
+.badge-warn { background: rgba(255,180,80,0.15); color: #ffcc7d; }
+</style>
+</head>
+<body>
+
+<div class="grid"></div>
+
+<div class="header">
+  <h1>DIFFIE-HELLMAN</h1>
+  <p>Key Exchange Protocol — Agree on a secret without ever sharing it</p>
+</div>
+
+<div class="wrapper">
+<div class="card-container" id="card">
+
+  <!-- ══════════ FRONT: CALCULATOR ══════════ -->
+  <div class="card">
+    <button class="toggle" onclick="flip()" title="Flip to learn">⇄</button>
+
+    <div class="card-title">
+      Key Exchange
+      <span>Enter parameters to compute a shared secret</span>
+    </div>
+
+    <div class="card-scroll">
+
+      <!-- Public params -->
+      <div class="label">Public Parameters</div>
+      <div class="two-col">
+        <div>
+          <div class="label" style="margin-top:0">Prime (p)</div>
+          <input type="number" id="inp-p" value="23" min="2" placeholder="Prime p">
+        </div>
+        <div>
+          <div class="label" style="margin-top:0">Generator (g)</div>
+          <input type="number" id="inp-g" value="5" min="2" placeholder="Generator g">
+        </div>
+      </div>
+      <button class="rand-btn" onclick="randomParams()">🎲 Random safe params</button>
+
+      <!-- Private keys -->
+      <div class="label">Private Keys (kept secret)</div>
+      <div class="two-col">
+        <div>
+          <div class="label" style="margin-top:0">👩 Alice (a)</div>
+          <input type="number" id="inp-a" value="6" min="1" placeholder="Alice secret">
+        </div>
+        <div>
+          <div class="label" style="margin-top:0">👨 Bob (b)</div>
+          <input type="number" id="inp-b" value="15" min="1" placeholder="Bob secret">
+        </div>
+      </div>
+      <button class="rand-btn" onclick="randomKeys()">🎲 Random private keys</button>
+
+      <!-- Error -->
+      <div class="err" id="err-msg"></div>
+
+      <!-- Run -->
+      <button class="run" onclick="runDH()">⚡ Compute Key Exchange</button>
+
+      <!-- Output steps -->
+      <div class="steps-out" id="steps-out">
+        <div class="label" style="margin-top:16px">Exchange Steps</div>
+
+        <div class="step-row" id="s1">
+          <div class="slbl">Step 1 — Public Parameters</div>
+          <span id="s1-text"></span>
+        </div>
+        <div class="step-row" id="s2">
+          <div class="slbl">Step 2 — Alice's Public Key</div>
+          <span id="s2-text"></span>
+        </div>
+        <div class="step-row" id="s3">
+          <div class="slbl">Step 3 — Bob's Public Key</div>
+          <span id="s3-text"></span>
+        </div>
+        <div class="step-row" id="s4">
+          <div class="slbl">Step 4 — Alice Computes Secret</div>
+          <span id="s4-text"></span>
+        </div>
+        <div class="step-row" id="s5">
+          <div class="slbl">Step 5 — Bob Computes Secret</div>
+          <span id="s5-text"></span>
+        </div>
+
+        <div class="secret-box" id="secret-box">
+          <div class="s-lbl">🤝 Shared Secret — Both got the same!</div>
+          <div class="s-val" id="secret-val"></div>
+          <div class="s-lbl" id="secret-sub" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+    </div><!-- /card-scroll -->
+  </div><!-- /card front -->
+
+
+  <!-- ══════════ BACK: CAESAR WITH DH KEY ══════════ -->
+  <div class="card back">
+    <button class="toggle" onclick="flip()" title="Flip back">⇄</button>
+
+    <div class="card-title">
+      Caesar Cipher
+      <span>Encrypted using your DH Shared Secret as the key</span>
+    </div>
+
+    <div class="card-scroll">
+
+      <!-- KEY DISPLAY BANNER -->
+      <div id="key-banner" class="key-banner no-key">
+        <div class="kb-icon">🔑</div>
+        <div class="kb-body">
+          <div class="kb-label">Caesar Shift Key</div>
+          <div class="kb-val" id="kb-val">— No key yet —</div>
+          <div class="kb-hint" id="kb-hint">Go to front → compute DH first</div>
+        </div>
+      </div>
+
+      <!-- MODE TOGGLE -->
+      <div class="mode-row">
+        <button class="mode-btn active" id="modeE-btn" onclick="setMode('E')">🔒 Encrypt</button>
+        <button class="mode-btn" id="modeD-btn" onclick="setMode('D')">🔓 Decrypt</button>
+      </div>
+
+      <!-- INPUT TEXT -->
+      <div class="label" style="margin-top:14px">Your Message</div>
+      <textarea id="caesar-input" placeholder="Type your message here…" rows="3"></textarea>
+
+      <!-- SHIFT OVERRIDE -->
+      <div class="shift-row">
+        <div style="flex:1">
+          <div class="label" style="margin-top:10px">Shift (auto from DH)</div>
+          <div class="shift-display">
+            <button class="key-btn-sm" onclick="changeShift(-1)">−</button>
+            <span id="shift-val">3</span>
+            <button class="key-btn-sm" onclick="changeShift(1)">+</button>
+          </div>
+        </div>
+        <div style="flex:1;padding-left:12px">
+          <div class="label" style="margin-top:10px">Alphabet</div>
+          <div class="alpha-toggle">
+            <button class="alpha-btn active" id="alpha-en" onclick="setAlpha('en',this)">EN</button>
+            <button class="alpha-btn" id="alpha-ar" onclick="setAlpha('ar',this)">AR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RUN -->
+      <button class="run" onclick="runCaesar()" style="margin-top:14px">⚡ Run Caesar</button>
+
+      <!-- OUTPUT -->
+      <div id="caesar-output-wrap" style="display:none">
+        <div class="label" style="margin-top:14px">Result</div>
+        <div id="caesar-output" class="caesar-out"></div>
+
+        <!-- LETTER MAP -->
+        <div class="label" style="margin-top:12px">Letter Shift Preview</div>
+        <div id="shift-preview" class="shift-preview"></div>
+
+        <!-- HOW NOTE -->
+        <div class="how-note">
+          💡 <b style="color:#e0b3ff">How this works:</b> The DH shared secret S is reduced mod 26 (or 28 for Arabic) to get the Caesar shift. Each letter is shifted by that amount. DH gives you the key — Caesar uses it.
+        </div>
+      </div>
+
+    </div><!-- /card-scroll -->
+  </div><!-- /card back -->
+
+</div><!-- /card-container -->
+</div><!-- /wrapper -->
+
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let dhSecret    = null;   // BigInt — set after DH runs
+let caesarShift = 3;      // current shift shown in back card
+let caesarMode  = 'E';    // 'E' encrypt | 'D' decrypt
+let alphaMode   = 'en';   // 'en' | 'ar'
+
+const EN_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const AR_ALPHA = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+
+// ══════════════════════════════════════════
+//  MODULAR EXPONENTIATION
+// ══════════════════════════════════════════
+function modpow(base, exp, mod) {
+  if (mod === 1n) return 0n;
+  let result = 1n;
+  base = base % mod;
+  while (exp > 0n) {
+    if (exp % 2n === 1n) result = (result * base) % mod;
+    exp = exp / 2n;
+    base = (base * base) % mod;
+  }
+  return result;
+}
+
+// ══════════════════════════════════════════
+//  SAFE PARAMS
+// ══════════════════════════════════════════
+const SAFE_PARAMS = [
+  {p:23,g:5},{p:47,g:5},{p:59,g:2},{p:83,g:2},{p:107,g:2},
+  {p:167,g:5},{p:179,g:2},{p:227,g:2},{p:251,g:6},{p:263,g:5},
+];
+
+function randomParams() {
+  const sp = SAFE_PARAMS[Math.floor(Math.random() * SAFE_PARAMS.length)];
+  document.getElementById('inp-p').value = sp.p;
+  document.getElementById('inp-g').value = sp.g;
+  clearDHOutput();
+}
+function randomKeys() {
+  const p = parseInt(document.getElementById('inp-p').value) || 23;
+  document.getElementById('inp-a').value = Math.floor(Math.random()*(p-3))+2;
+  document.getElementById('inp-b').value = Math.floor(Math.random()*(p-3))+2;
+  clearDHOutput();
+}
+
+// ══════════════════════════════════════════
+//  DH FRONT CARD
+// ══════════════════════════════════════════
+function clearDHOutput() {
+  document.getElementById('steps-out').classList.remove('show');
+  document.getElementById('err-msg').textContent = '';
+  ['s1','s2','s3','s4','s5'].forEach(id =>
+    document.getElementById(id).classList.remove('visible')
+  );
+  document.getElementById('secret-box').classList.remove('visible');
+}
+
+function runDH() {
+  clearDHOutput();
+  const err = document.getElementById('err-msg');
+
+  const pv = parseInt(document.getElementById('inp-p').value);
+  const gv = parseInt(document.getElementById('inp-g').value);
+  const av = parseInt(document.getElementById('inp-a').value);
+  const bv = parseInt(document.getElementById('inp-b').value);
+
+  if (!pv||pv<2){ err.textContent='⚠ p must be a prime ≥ 2'; return; }
+  if (!gv||gv<2){ err.textContent='⚠ g must be ≥ 2'; return; }
+  if (!av||av<1){ err.textContent='⚠ Alice\'s key must be ≥ 1'; return; }
+  if (!bv||bv<1){ err.textContent='⚠ Bob\'s key must be ≥ 1'; return; }
+
+  const p=BigInt(pv), g=BigInt(gv), a=BigInt(av), b=BigInt(bv);
+  const A = modpow(g, a, p);
+  const B = modpow(g, b, p);
+  const sA = modpow(B, a, p);
+  const sB = modpow(A, b, p);
+  const match = sA === sB;
+
+  document.getElementById('steps-out').classList.add('show');
+
+  const steps = [
+    {id:'s1', text:`p = ${p}, g = ${g}  (public — anyone can see)`},
+    {id:'s2', text:`A = ${g}^${a} mod ${p} = ${A}  ← Alice → Bob`},
+    {id:'s3', text:`B = ${g}^${b} mod ${p} = ${B}  ← Bob → Alice`},
+    {id:'s4', text:`Alice: S = ${B}^${a} mod ${p} = ${sA}`},
+    {id:'s5', text:`Bob:   S = ${A}^${b} mod ${p} = ${sB}`},
+  ];
+
+  steps.forEach((s,i) => setTimeout(() => {
+    document.getElementById(s.id+'-text').textContent = s.text;
+    document.getElementById(s.id).classList.add('visible');
+  }, i * 200));
+
+  setTimeout(() => {
+    const box = document.getElementById('secret-box');
+    const val = document.getElementById('secret-val');
+    const sub = document.getElementById('secret-sub');
+
+    if (match) {
+      val.textContent = String(sA);
+      sub.textContent = `✓ S = g^(ab) mod p — flip the card to encrypt with it!`;
+      box.style.borderColor = 'rgba(125,255,176,0.4)';
+      val.style.color = '#7dffb0';
+      val.style.textShadow = '0 0 15px #7dffb0';
+
+      // ── Push secret to Caesar back card ──
+      dhSecret = sA;
+      pushSecretToBack(sA);
+    } else {
+      val.textContent = '⚠ Mismatch';
+      sub.textContent = 'Check p is prime and parameters are valid';
+      val.style.color = '#ff9aad';
+      val.style.textShadow = '0 0 15px #ff9aad';
+    }
+    box.classList.add('visible');
+  }, steps.length * 200 + 200);
+}
+
+// ══════════════════════════════════════════
+//  PUSH DH SECRET → BACK CARD BANNER
+// ══════════════════════════════════════════
+function pushSecretToBack(secret) {
+  const alpha = alphaMode === 'en' ? EN_ALPHA : AR_ALPHA;
+  const mod   = alpha.length;
+  const shift = Number(secret % BigInt(mod)) || 1;
+
+  caesarShift = shift;
+  document.getElementById('shift-val').textContent = shift;
+
+  const banner = document.getElementById('key-banner');
+  banner.classList.remove('no-key');
+  banner.classList.add('has-key');
+  document.getElementById('kb-val').textContent =
+    `S = ${secret}  →  shift = ${secret} mod ${mod} = ${shift}`;
+  document.getElementById('kb-hint').textContent =
+    `DH secret reduced mod ${mod} (alphabet size) = Caesar shift`;
+
+  // clear previous caesar output
+  document.getElementById('caesar-output-wrap').style.display = 'none';
+  document.getElementById('caesar-input').value = '';
+}
+
+// ══════════════════════════════════════════
+//  CAESAR BACK CARD
+// ══════════════════════════════════════════
+function setMode(m) {
+  caesarMode = m;
+  document.getElementById('modeE-btn').classList.toggle('active', m==='E');
+  document.getElementById('modeD-btn').classList.toggle('active', m==='D');
+  document.getElementById('caesar-output-wrap').style.display = 'none';
+}
+
+function setAlpha(a, btn) {
+  alphaMode = a;
+  document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // re-derive shift if we have a secret
+  if (dhSecret !== null) pushSecretToBack(dhSecret);
+  document.getElementById('caesar-output-wrap').style.display = 'none';
+}
+
+function changeShift(delta) {
+  const alpha = alphaMode === 'en' ? EN_ALPHA : AR_ALPHA;
+  caesarShift = ((caesarShift + delta - 1 + alpha.length) % alpha.length) + 1;
+  document.getElementById('shift-val').textContent = caesarShift;
+  document.getElementById('caesar-output-wrap').style.display = 'none';
+}
+
+function caesarShiftChar(ch, shift, alpha) {
+  const idx = alpha.indexOf(ch);
+  if (idx === -1) return ch;
+  const dir = caesarMode === 'E' ? shift : (alpha.length - shift);
+  return alpha[(idx + dir) % alpha.length];
+}
+
+function runCaesar() {
+  const raw   = document.getElementById('caesar-input').value;
+  const alpha = alphaMode === 'en' ? EN_ALPHA : AR_ALPHA;
+  const shift = caesarShift;
+
+  if (!raw.trim()) return;
+
+  let result = '';
+  for (const ch of raw) {
+    const upper = ch.toUpperCase();
+    if (alpha.includes(upper)) {
+      const out = caesarShiftChar(upper, shift, alpha);
+      result += (ch === ch.toLowerCase() && alphaMode === 'en') ? out.toLowerCase() : out;
+    } else {
+      result += ch;
+    }
+  }
+
+  // Show output
+  const wrap = document.getElementById('caesar-output-wrap');
+  wrap.style.display = 'block';
+
+  // Type-writer effect
+  const outEl = document.getElementById('caesar-output');
+  outEl.textContent = '';
+  let i = 0;
+  const iv = setInterval(() => {
+    outEl.textContent += result[i];
+    i++;
+    if (i >= result.length) clearInterval(iv);
+  }, 28);
+
+  // Build shift preview (first 10 unique input letters)
+  const preview = document.getElementById('shift-preview');
+  preview.innerHTML = '';
+  const seen = new Set();
+  for (const ch of raw.toUpperCase()) {
+    if (alpha.includes(ch) && !seen.has(ch)) {
+      seen.add(ch);
+      const out = caesarShiftChar(ch, shift, alpha);
+      const pair = document.createElement('div');
+      pair.className = 'sp-pair';
+      pair.innerHTML = `<span class="sp-from">${ch}</span><span class="sp-arrow">↓</span><span class="sp-to">${out}</span>`;
+      preview.appendChild(pair);
+      if (seen.size >= 12) break;
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+//  FLIP
+// ══════════════════════════════════════════
+function flip() {
+  document.getElementById('card').classList.toggle('flip');
+}
+</script>
+</body>
+</html>

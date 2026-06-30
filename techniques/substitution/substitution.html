@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Substitution Cipher</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at left, #a595c2, #0a0613);
+    color: white;
+    overflow-x: hidden;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(224,179,255,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224,179,255,0.07) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+.grid {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid {
+    100% { transform: translate(-60px, -60px); }
+}
+
+.glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+    filter: blur(100px);
+    animation: glowMove 10s ease-in-out infinite alternate;
+    z-index: -1;
+}
+
+@keyframes glowMove {
+    0% { transform: translate(-150px, -100px); }
+    100% { transform: translate(200px, 150px); }
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at center, rgba(179,140,217,0.08), transparent 60%);
+}
+
+.layout { display: flex; }
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: radial-gradient(circle at left, #a595c2, #0a0613);
+    backdrop-filter: blur(15px);
+    padding: 30px 20px;
+    animation: fadeUp 1s ease;
+    z-index: 100;
+}
+
+.sidebar h3 { color: #f2f1f3; margin-bottom: 20px; }
+
+.menu a {
+    display: block;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+}
+
+.menu a:hover { background: rgba(255,255,255,0.1); }
+.menu .active { background: rgba(179,140,217,0.3); }
+
+.main {
+    margin-left: 220px;
+    width: calc(100% - 220px);
+}
+
+header {
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeDown 1s ease;
+}
+
+header h1 {
+    font-size: 60px;
+    background: linear-gradient(90deg, #b38cd9, #e0b3ff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.container { width: 85%; margin: auto; }
+
+.card {
+    background: rgba(255,255,255,0.05);
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    transition: 0.4s;
+    animation: fadeUp 1s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow:
+        0 0 5px #fff,
+        0 0 10px #947fa1,
+        0 0 20px #b38cd9,
+        0 0 40px #b0a2ba,
+        0 0 80px #573d69;
+}
+
+h2 { color: #e0b3ff; margin-bottom: 10px; }
+
+/* ALPHABET TABLE */
+.alpha-table {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+    overflow-x: auto;
+}
+
+.alpha-row {
+    display: flex;
+    gap: 6px;
+}
+
+.alpha-cell {
+    min-width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(75, 11, 88, 0.425);
+}
+
+.alpha-cell.cipher-cell {
+    background: rgba(221, 153, 234, 0.489);
+}
+
+.alpha-label {
+    font-size: 12px;
+    color: #d7bde2;
+    margin-bottom: 4px;
+}
+
+/* LETTERS */
+.letters { display: flex; gap: 12px; margin: 15px 0; flex-wrap: wrap; }
+
+.letter {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: rgba(75, 11, 88, 0.425);
+    font-weight: 600;
+}
+
+.letter2 {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: rgba(221, 153, 234, 0.489);
+    font-weight: 600;
+}
+
+/* STEPS */
+.step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+    transition: 0.5s;
+}
+
+.step:hover { transform: translateX(50px); }
+
+.step-icon { width: 50px; height: 50px; }
+
+.step-icon svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 10px #bda2d5) drop-shadow(0 0 20px #e6e2e8);
+}
+
+/* ENCRYPT BUTTON */
+.encrypt-btn {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 15px 35px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+    font-size: 16px;
+    background: linear-gradient(90deg, #b38cd9, #e0b3ff, #594f6b);
+    box-shadow: 0 0 10px #b38cd9, 0 0 20px #e0b3ff;
+    transition: 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: rise 2s forwards 1s;
+}
+
+@keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.encrypt-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 15px #b38cd9, 0 0 30px #e0b3ff, 0 0 60px #594f6b;
+}
+
+.arrow-row {
+    display: flex;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+.arrow-cell {
+    width: 50px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #d7bde2;
+}
+
+@media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; width: 100%; }
+    .navbar { left: 0; width: 100%; }
+    header h1 { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="glow"></div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3>Substitution</h3>
+    <div class="menu">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#how">How it works</a>
+        <a href="#example">Example</a>
+        <a href="#steps">Steps</a>
+        <a href="#key">Key Table</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<header>
+    <h1>Substitution Cipher<br><br></h1>
+    <a href="substitution_tool.html" class="encrypt-btn">ENCRYPT IT</a>
+</header>
+
+<div class="container">
+
+<!-- OVERVIEW -->
+<div class="card" id="overview">
+    <h2>What is Substitution Cipher?</h2>
+    <p>
+        The substitution cipher is one of the oldest encryption methods in history.
+        It replaces every letter in the plaintext with a fixed different letter based on a secret key,
+        producing a ciphertext that hides the original message.
+    </p>
+</div>
+
+<!-- HOW -->
+<div class="card" id="how">
+    <h2>How it works</h2>
+    <p>
+        A substitution key maps every letter A–Z to a unique different letter.
+        Each letter in the plaintext is replaced by its pair in the key table.
+        Decryption simply reverses the mapping to recover the original message.
+    </p>
+</div>
+
+<!-- EXAMPLE -->
+<div class="card" id="example">
+    <h2>Example</h2>
+
+    <p>PLAINTEXT : HELLO</p>
+    <div class="letters">
+        <div class="letter">H</div>
+        <div class="letter">E</div>
+        <div class="letter">L</div>
+        <div class="letter">L</div>
+        <div class="letter">O</div>
+    </div>
+
+    <p style="margin-top:10px;">KEY MAPPING</p>
+    <div class="letters">
+        <div class="letter">H→X</div>
+        <div class="letter">E→Q</div>
+        <div class="letter">L→P</div>
+        <div class="letter">L→P</div>
+        <div class="letter">O→Z</div>
+    </div>
+
+    <div class="arrow-row">
+        <div class="arrow-cell">↓</div>
+        <div class="arrow-cell">↓</div>
+        <div class="arrow-cell">↓</div>
+        <div class="arrow-cell">↓</div>
+        <div class="arrow-cell">↓</div>
+    </div>
+
+    <p>CIPHER TEXT</p>
+    <div class="letters">
+        <div class="letter2">X</div>
+        <div class="letter2">Q</div>
+        <div class="letter2">P</div>
+        <div class="letter2">P</div>
+        <div class="letter2">Z</div>
+    </div>
+</div>
+
+<!-- KEY TABLE -->
+<div class="card" id="key">
+    <h2>Key Table</h2>
+    <p style="margin-bottom:12px; color:#d7bde2; font-size:14px;">
+        Each plain letter maps to a fixed cipher letter. The key below is one example:
+    </p>
+    <div class="alpha-table">
+        <div>
+            <div class="alpha-label">Plain</div>
+            <div class="alpha-row" id="plain-row"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <div class="alpha-label">Cipher</div>
+            <div class="alpha-row" id="cipher-row"></div>
+        </div>
+    </div>
+</div>
+
+<!-- STEPS -->
+<div class="card" id="steps">
+    <h2>Step by Step</h2>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">1</text>
+            </svg>
+        </div>
+        <p>Write your plaintext message</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">2</text>
+            </svg>
+        </div>
+        <p>Create or choose a substitution key (26-letter mapping)</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">3</text>
+            </svg>
+        </div>
+        <p>Replace each letter with its pair in the key table</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">4</text>
+            </svg>
+        </div>
+        <p>Non-letter characters (spaces, numbers) stay unchanged</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">5</text>
+            </svg>
+        </div>
+        <p>The result is your ciphertext — share it safely</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">6</text>
+            </svg>
+        </div>
+        <p>To decrypt, reverse the key mapping back to plaintext</p>
+    </div>
+
+</div>
+
+</div><!-- /container -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+const plain  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const cipher = 'QWERTYUIOPASDFGHJKLZXCVBNM'.split('');
+
+const pRow = document.getElementById('plain-row');
+const cRow = document.getElementById('cipher-row');
+
+plain.forEach((ch, i) => {
+    const pd = document.createElement('div');
+    pd.className = 'alpha-cell';
+    pd.textContent = ch;
+    pRow.appendChild(pd);
+
+    const cd = document.createElement('div');
+    cd.className = 'alpha-cell cipher-cell';
+    cd.textContent = cipher[i];
+    cRow.appendChild(cd);
+});
+</script>
+</body>
+</html>

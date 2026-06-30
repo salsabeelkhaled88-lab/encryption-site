@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Neon Hill Cipher</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial;
+  background: radial-gradient(circle at center, #a296b8, #0a0613);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+h1{
+  animation: fadeDown 1s ease;
+}@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.header h1 {
+  font-size: clamp(28px, 6vw, 50px);
+  color: #dec6f7;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+}
+
+/* GRID */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid {
+  100% { transform: translate(-60px, -60px); }
+}
+
+/* CARD */
+.wrapper { width: 100%; max-width: 420px; }
+
+.card-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  transition: 0.8s;
+}
+
+.card-container.flip { transform: rotateY(180deg); }
+
+.card {
+  position: absolute;
+  width: 100%;
+  height: 115%;
+  background: radial-gradient(circle at center, #1d1629, #605775b1);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  color: #b38cd9;
+  backface-visibility: hidden;
+
+  box-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+     animation: fadeUp 1.5s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.back { transform: rotateY(180deg); }
+
+.toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #cea6ca;
+  border: none;
+  padding: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: none;
+  background: #3f384f5a;
+  color: #a17abc;
+}
+
+/* MATRIX */
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+/* BUTTON */
+.run {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 50px;
+  border: 1px solid #b38cd9;
+  background: transparent;
+  color: #e0b3ff;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 15px;
+  font-size: 20px;
+}
+
+/* ERROR */
+.error {
+  color: #ff6b6b;
+  text-shadow: 0 0 10px red;
+}
+
+.card.error-glow {
+  box-shadow:
+    0 0 10px red,
+    0 0 20px red,
+    0 0 40px red;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="grid"></div>
+
+<div class="header">
+  <h1>HILL CIPHER</h1>
+</div>
+
+<div class="wrapper">
+<div class="card-container" id="card">
+
+<!-- ENCRYPT -->
+<div class="card">
+<button class="toggle" onclick="flip()">⇄</button>
+
+<h2>Encrypt</h2>
+<input id="textE" placeholder="Enter text">
+
+<div class="matrix">
+<input id="aE" placeholder="a">
+<input id="bE" placeholder="b">
+<input id="cE" placeholder="c">
+<input id="dE" placeholder="d">
+</div>
+
+<button class="run" onclick="randomMatrixE()">Generate Key</button><br>
+<button class="run" onclick="encrypt()">Encrypt</button>
+
+<div class="result" id="outE"></div>
+</div>
+
+<!-- DECRYPT -->
+<div class="card back" id="cardD">
+<button class="toggle" onclick="flip()">⇄</button>
+
+<h2>Decrypt</h2>
+<input id="textD" placeholder="Enter cipher">
+
+<div class="matrix">
+<input id="aD" placeholder="a">
+<input id="bD" placeholder="b">
+<input id="cD" placeholder="c">
+<input id="dD" placeholder="d">
+</div>
+
+<button class="run" onclick="decrypt()">Decrypt</button>
+<div class="result" id="outD"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+function flip(){
+  document.getElementById("card").classList.toggle("flip");
+}
+
+/* helpers */
+function mod(n){ return ((n%26)+26)%26; }
+
+function determinant(m){
+  return m[0][0]*m[1][1]-m[0][1]*m[1][0];
+}
+
+function inverse(m){
+  let det = mod(determinant(m));
+
+  for(let i=1;i<26;i++){
+    if((det*i)%26===1){
+      return [
+        [mod(m[1][1]*i), mod(-m[0][1]*i)],
+        [mod(-m[1][0]*i), mod(m[0][0]*i)]
+      ];
+    }
+  }
+  return null;
+}
+
+function prepare(text){
+  text = text.toUpperCase().replace(/[^A-Z]/g,'');
+  if(text.length%2!==0) text+="X";
+  return text;
+}
+
+/* get matrices */
+function getMatrixE(){
+  return [
+    [+aE.value||0, +bE.value||0],
+    [+cE.value||0, +dE.value||0]
+  ];
+}
+
+function getMatrixD(){
+  return [
+    [+aD.value||0, +bD.value||0],
+    [+cD.value||0, +dD.value||0]
+  ];
+}
+
+/* random key */
+function randomMatrixE(){
+  let m,det;
+  do{
+    m=[[rand(),rand()],[rand(),rand()]];
+    det=determinant(m);
+  }while(det%2===0 || det%13===0);
+
+  aE.value=m[0][0];
+  bE.value=m[0][1];
+  cE.value=m[1][0];
+  dE.value=m[1][1];
+}
+
+function rand(){
+  return Math.floor(Math.random()*10)+1;
+}
+
+/* encrypt */
+function encrypt(){
+  let m=getMatrixE();
+  let card=document.querySelector(".card");
+  let inv=inverse(m);
+
+  if(!inv){
+    outE.innerText=" Invalid Key!";
+    outE.classList.add("error");
+    card.classList.add("error-glow");
+    return;
+  }
+
+  outE.classList.remove("error");
+  card.classList.remove("error-glow");
+
+  let text=prepare(textE.value);
+  let res="";
+
+  for(let i=0;i<text.length;i+=2){
+    let x=text.charCodeAt(i)-65;
+    let y=text.charCodeAt(i+1)-65;
+
+    let r1=mod(m[0][0]*x+m[0][1]*y);
+    let r2=mod(m[1][0]*x+m[1][1]*y);
+
+    res+=String.fromCharCode(r1+65);
+    res+=String.fromCharCode(r2+65);
+  }
+
+  type(outE,res);
+}
+
+/* decrypt */
+function decrypt(){
+  let m=getMatrixD();
+  let inv=inverse(m);
+  let card=document.getElementById("cardD");
+
+  if(!inv){
+    outD.innerText=" Invalid Key!";
+    outD.classList.add("error");
+    card.classList.add("error-glow");
+    return;
+  }
+
+  outD.classList.remove("error");
+  card.classList.remove("error-glow");
+
+  let text=prepare(textD.value);
+  let res="";
+
+  for(let i=0;i<text.length;i+=2){
+    let x=text.charCodeAt(i)-65;
+    let y=text.charCodeAt(i+1)-65;
+
+    let r1=mod(inv[0][0]*x+inv[0][1]*y);
+    let r2=mod(inv[1][0]*x+inv[1][1]*y);
+
+    res+=String.fromCharCode(r1+65);
+    res+=String.fromCharCode(r2+65);
+  }
+
+  type(outD,res);
+}
+
+/* typing effect */
+function type(el,text){
+  el.innerHTML="";
+  let i=0;
+  let t=setInterval(()=>{
+    el.innerHTML+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(t);
+  },30);
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Hash</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: radial-gradient(circle at left, #a296b8, #0a0613);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+      }
+
+      /* HEADER */
+      .header {
+        text-align: center;
+        margin-top: 40px;
+      }
+      h1 {
+        animation: fadeDown 1s ease;
+      }
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .header h1 {
+        font-size: clamp(28px, 6vw, 50px);
+        color: #dec6f7;
+        letter-spacing: 3px;
+        text-shadow:
+          0 0 5px #fff,
+          0 0 10px #716c74,
+          0 0 20px #b38cd9,
+          0 0 40px #b0a2ba,
+          0 0 80px #573d69;
+      }
+
+      .header p {
+        font-size: clamp(14px, 3vw, 20px);
+        color: #d7bde2;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: intro 1.5s ease forwards;
+      }
+
+      @keyframes intro {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* GRID */
+      .grid {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: moveGrid 20s linear infinite;
+      }
+
+      @keyframes moveGrid {
+        100% {
+          transform: translate(-60px, -60px);
+        }
+      }
+
+      /* WRAPPER */
+      .wrapper {
+        width: 100%;
+        max-width: 420px;
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      /* CARD CONTAINER */
+      .card-container {
+        position: relative;
+        width: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.8s;
+      }
+
+      /* GLOW BORDER */
+      .card-container::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 22px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          #302538,
+          #3a2e47,
+          #573d69,
+          transparent
+        );
+        background-size: 300% 100%;
+        animation: borderRotate 4s linear infinite;
+        filter: blur(40px);
+        z-index: -1;
+      }
+
+      @keyframes borderRotate {
+        100% {
+          background-position: 300% 0%;
+        }
+      }
+
+      /* CARD */
+      .card {
+        width: 100%;
+        background: radial-gradient(circle at center, #1d1629, #605775b1);
+        border-radius: 20px;
+        padding: 25px 20px;
+        text-align: center;
+        color: white;
+
+        box-shadow:
+          0 0 5px #fff,
+          0 0 10px #716c74,
+          0 0 20px #b38cd9,
+          0 0 40px #b0a2ba,
+          0 0 80px #573d69;
+        animation: fadeUp 1.5s ease;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* INPUT */
+      input, select {
+        width: 90%;
+        padding: 12px;
+        margin: 12px 0;
+        border-radius: 12px;
+        border: 1px solid #7852935e;
+        background: #3f384f5a;
+        color: #a17abc;
+
+        box-shadow:
+          inset 0 0 5px #716e6e,
+          inset 0 0 10px #bb98cf,
+          inset 0 0 20px #2b2432;
+      }
+
+      select option {
+        background: #1d1629;
+        color: #a17abc;
+      }
+
+      /* BUTTON */
+      .run {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: transparent;
+        border: 1px solid #b38cd9;
+        color: #e0b3ff;
+        border-radius: 50px;
+        cursor: pointer;
+      }
+
+      .run:hover {
+        background: #e1c3f3;
+        color: black;
+      }
+
+      /* RESULT */
+      .result-label {
+        margin-top: 18px;
+        font-size: 13px;
+        color: #c9a6e8;
+        letter-spacing: 1px;
+      }
+
+      .result {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #e0b3ff;
+        word-break: break-all;
+        background: rgba(75, 11, 88, 0.3);
+        border-radius: 12px;
+        padding: 12px;
+        font-family: monospace;
+        letter-spacing: 1px;
+        min-height: 44px;
+        text-align: left;
+      }
+
+      .copy-btn {
+        margin-top: 10px;
+        padding: 7px 18px;
+        background: transparent;
+        border: 1px solid #7852935e;
+        color: #c9a6e8;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 12px;
+        display: none;
+      }
+
+      .copy-btn:hover {
+        background: #e1c3f3;
+        color: black;
+      }
+
+      /* MOBILE */
+      @media (max-width: 480px) {
+        .card {
+          padding: 15px;
+        }
+
+        input, select {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="grid"></div>
+
+    <div class="header">
+      <h1>HASH ALGORITHM</h1>
+      <p>One-way · Fixed-length · Irreversible</p>
+    </div>
+
+    <div class="wrapper">
+      <div class="card-container">
+        <div class="card">
+
+          <h2>Hash Generator</h2>
+
+          <input id="inputText" placeholder="Enter your text" />
+
+          <select id="algorithm">
+            <option value="SHA-256">SHA-256 (256-bit)</option>
+            <option value="SHA-1">SHA-1 (160-bit)</option>
+            <option value="SHA-384">SHA-384 (384-bit)</option>
+            <option value="SHA-512">SHA-512 (512-bit)</option>
+          </select>
+
+          <button class="run" onclick="generateHash()">Generate Hash</button>
+
+          <div class="result-label" id="resultLabel" style="display:none;">
+            Hash Output
+          </div>
+          <div class="result" id="output" style="display:none;"></div>
+          <button class="copy-btn" id="copyBtn" onclick="copyHash()">Copy Hash</button>
+
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function generateHash() {
+        const text = document.getElementById("inputText").value;
+        const algo = document.getElementById("algorithm").value;
+
+        if (!text.trim()) {
+          document.getElementById("output").innerText = "⚠ Please enter some text.";
+          document.getElementById("output").style.display = "block";
+          document.getElementById("resultLabel").style.display = "block";
+          document.getElementById("copyBtn").style.display = "none";
+          return;
+        }
+
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+
+        const hashBuffer = await crypto.subtle.digest(algo, data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+
+        document.getElementById("output").innerText = hashHex;
+        document.getElementById("output").style.display = "block";
+        document.getElementById("resultLabel").style.display = "block";
+        document.getElementById("copyBtn").style.display = "inline-block";
+        document.getElementById("resultLabel").innerText =
+          algo + " Hash (" + hashHex.length * 4 + "-bit / " + hashHex.length + " hex chars)";
+      }
+
+      function copyHash() {
+        const hash = document.getElementById("output").innerText;
+        navigator.clipboard.writeText(hash).then(() => {
+          const btn = document.getElementById("copyBtn");
+          btn.innerText = "Copied!";
+          setTimeout(() => btn.innerText = "Copy Hash", 2000);
+        });
+      }
+
+      // Allow Enter key
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("inputText").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") generateHash();
+        });
+      });
+    </script>
+  </body>
+</html>

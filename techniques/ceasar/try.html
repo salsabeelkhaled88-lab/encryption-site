@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Neon Caesar</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial;
+  background: radial-gradient(circle at center, #a296b8, #0a0613);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+h1{
+  animation: fadeDown 1s ease;
+}@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* HEADER */
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  font-size: clamp(28px, 6vw, 50px);
+  color: #dec6f7;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+}
+
+.header p {
+  font-size: clamp(14px, 3vw, 20px);
+  color: #d7bde2;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: intro 1.5s ease forwards;
+}
+
+@keyframes intro {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* GRID */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid {
+  100% { transform: translate(-60px, -60px); }
+}
+
+/* WRAPPER */
+.wrapper {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* CARD CONTAINER */
+.card-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 420px;
+  transform-style: preserve-3d;
+  transition: 0.8s;
+}
+
+/* 🔥 BORDER GLOW (OLD STYLE) */
+.card-container::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #302538,
+    #3a2e47,
+    #573d69,
+    transparent
+  );
+  background-size: 300% 100%;
+  animation: borderRotate 4s linear infinite;
+  filter: blur(40px);
+  z-index: -1;
+}
+
+@keyframes borderRotate {
+  100% { background-position: 300% 0%; }
+}
+
+.card-container.flip {
+  transform: rotateY(180deg);
+}
+
+/* CARD */
+.card {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #1d1629, #605775b1);
+  border-radius: 20px;
+  padding: clamp(15px,3vw,25px);
+  text-align: center;
+  color: #b38cd9;
+  backface-visibility: hidden;
+
+  box-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+
+  animation: fadeUp 1.5s ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+/* BUTTON */
+.toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #cea6ca;
+  border: none;
+  padding: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* INPUT (OLD STYLE GLOW) */
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 12px;
+  border: none;
+  background: #3f384f5a;
+  color: #a17abc;
+
+  box-shadow:
+    inset 0 0 5px #716e6e,
+    inset 0 0 10px #bb98cf,
+    inset 0 0 20px #2b2432;
+}
+
+/* KEY */
+.key-box {
+  display: flex;
+  margin-top: 40px;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.key-btn {
+  background: #b38cd9;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.key-btn:active {
+  transform: scale(0.9);
+  box-shadow: 0 0 10px #b38cd9;
+}
+
+.key-value {
+  font-size: 24px;
+  color: #e0b3ff;
+}
+
+/* RUN */
+.run {
+  margin-top: 35px;
+  padding: 30px;
+  border-radius: 50px;
+  border: 1px solid #b38cd9;
+  background: transparent;
+  color: #e0b3ff;
+  cursor: pointer;
+  transition: 0.5s;
+}
+
+.run:hover {
+  background: #b38cd9;
+  color: black;
+}
+
+/* RESULT */
+.result {
+  margin-top: 15px;
+  font-size: 22px;
+  color: #e0b3ff;
+  min-height: 24px;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .card-container {
+    max-height: 380px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="grid"></div>
+
+<div class="header">
+  <h1>CAESAR CIPHER</h1>
+
+</div>
+
+<div class="wrapper">
+<div class="card-container" id="card">
+
+<!-- ENCRYPT -->
+<div class="card">
+<button class="toggle" onclick="flip()">⇄</button>
+
+<h2>Encrypt</h2>
+<input id="textE" placeholder="Enter text">
+
+<div class="key-box">
+<button class="key-btn" onclick="changeKey('E',-1)">-</button>
+<span class="key-value" id="keyE">3</span>
+<button class="key-btn" onclick="changeKey('E',1)">+</button>
+<button class="key-btn" onclick="randomKey('E')">Generate Key</button>
+</div>
+
+<button class="run" onclick="encrypt()">Encrypt</button>
+<div class="result" id="outE"></div>
+</div>
+
+<!-- DECRYPT -->
+<div class="card back">
+<button class="toggle" onclick="flip()">⇄</button>
+
+<h2>Decrypt</h2>
+<input id="textD" placeholder="Enter cipher">
+
+<div class="key-box">
+<button class="key-btn" onclick="changeKey('D',-1)">-</button>
+<span class="key-value" id="keyD">3</span>
+<button class="key-btn" onclick="changeKey('D',1)">+</button>
+<button class="key-btn" onclick="randomKey('D')">Generate Key</button>
+</div>
+
+<button class="run" onclick="decrypt()">Decrypt</button>
+<div class="result" id="outD"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let keyE = 3;
+let keyD = 3;
+
+function flip() {
+  document.getElementById("card").classList.toggle("flip");
+}
+
+function changeKey(type, v) {
+  if (type === "E") {
+    keyE = Math.max(1, keyE + v);
+    document.getElementById("keyE").innerText = keyE;
+  } else {
+    keyD = Math.max(1, keyD + v);
+    document.getElementById("keyD").innerText = keyD;
+  }
+}
+
+/* 🎲 RANDOM */
+function randomKey(type) {
+  let k = Math.floor(Math.random() * 25) + 1;
+
+  if (type === "E") {
+    keyE = k;
+    document.getElementById("keyE").innerText = k;
+  } else {
+    keyD = k;
+    document.getElementById("keyD").innerText = k;
+  }
+}
+
+/* CAESAR */
+function caesar(text, shift) {
+  let result = "";
+  text = text.toUpperCase();
+
+  for (let c of text) {
+    if (c >= 'A' && c <= 'Z') {
+      let code = ((c.charCodeAt(0) - 65 + shift + 26) % 26) + 65;
+      result += String.fromCharCode(code);
+    } else {
+      result += c;
+    }
+  }
+  return result;
+}
+
+/* TYPE EFFECT */
+function typeEffect(element, text) {
+  element.innerHTML = "";
+  let i = 0;
+  let interval = setInterval(() => {
+    element.innerHTML += text[i];
+    i++;
+    if (i >= text.length) clearInterval(interval);
+  }, 30);
+}
+
+function encrypt() {
+  let t = document.getElementById("textE").value;
+  let res = caesar(t, keyE);
+  typeEffect(document.getElementById("outE"), res);
+}
+
+function decrypt() {
+  let t = document.getElementById("textD").value;
+  let res = caesar(t, -keyD);
+  typeEffect(document.getElementById("outD"), res);
+}
+</script>
+
+</body>
+</html>

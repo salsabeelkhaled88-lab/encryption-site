@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Diffie-Hellman</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at left, #a595c2, #0a0613);
+    color: white;
+    overflow-x: hidden;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(224,179,255,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224,179,255,0.07) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+.grid {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid { 100% { transform: translate(-60px, -60px); } }
+
+.glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+    filter: blur(100px);
+    animation: glowMove 10s ease-in-out infinite alternate;
+    z-index: -1;
+}
+
+@keyframes glowMove {
+    0%   { transform: translate(-150px, -100px); }
+    100% { transform: translate(200px, 150px); }
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at center, rgba(179,140,217,0.08), transparent 60%);
+}
+
+.layout { display: flex; }
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: radial-gradient(circle at left, #a595c2, #0a0613);
+    backdrop-filter: blur(15px);
+    padding: 30px 20px;
+    animation: fadeUp 1s ease;
+    z-index: 100;
+}
+
+.sidebar h3 { color: #f2f1f3; margin-bottom: 20px; font-size: 15px; }
+
+.menu a {
+    display: block;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+    font-size: 14px;
+}
+.menu a:hover { background: rgba(255,255,255,0.1); }
+.menu .active { background: rgba(179,140,217,0.3); }
+
+.main { margin-left: 220px; width: calc(100% - 220px); }
+
+header {
+    text-align: center;
+    padding: 60px 20px 30px;
+    animation: fadeDown 1s ease;
+}
+
+header h1 {
+    font-size: clamp(32px, 5vw, 60px);
+    background: linear-gradient(90deg, #b38cd9, #e0b3ff);
+    -webkit-background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+}
+
+.container { width: 85%; margin: auto; padding-bottom: 60px; }
+
+.card {
+    background: rgba(255,255,255,0.05);
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    transition: 0.4s;
+    animation: fadeUp 1s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow:
+        0 0 5px #fff,
+        0 0 10px #947fa1,
+        0 0 20px #b38cd9,
+        0 0 40px #b0a2ba,
+        0 0 80px #573d69;
+}
+
+h2 { color: #e0b3ff; margin-bottom: 12px; }
+
+p { line-height: 1.7; color: #ddd; }
+
+/* KEY EXCHANGE VISUAL */
+.exchange {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 110px;
+}
+
+.avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.alice-av {
+    background: rgba(179,140,217,0.35);
+    box-shadow: 0 0 16px #b38cd9;
+}
+
+.bob-av {
+    background: rgba(100,200,200,0.2);
+    box-shadow: 0 0 16px #5dcaa5;
+}
+
+.person-name { font-size: 13px; font-weight: 600; color: #e0b3ff; }
+
+.person-info {
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #d7bde2;
+    text-align: center;
+    line-height: 1.8;
+}
+
+.arrow-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 70px;
+}
+
+.arrow-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #c9a8e8;
+}
+
+.arr { font-size: 20px; }
+
+.public-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 130px;
+}
+
+.public-box {
+    background: rgba(90,60,120,0.4);
+    border: 1px solid #7852938a;
+    border-radius: 14px;
+    padding: 12px 18px;
+    text-align: center;
+    font-size: 12px;
+    color: #d7bde2;
+    line-height: 1.8;
+}
+
+.public-label { font-size: 11px; color: #9b79b3; text-align: center; }
+
+/* FORMULA BOXES */
+.formula-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+}
+
+.formula-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid #7852935e;
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+}
+
+.formula-title { font-size: 12px; color: #9b79b3; margin-bottom: 6px; }
+.formula-math {
+    font-size: 16px;
+    color: #e0b3ff;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+.formula-note { font-size: 11px; color: #b0a2ba; margin-top: 4px; }
+
+/* EXAMPLE BOXES */
+.example-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.ex-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+.ex-badge {
+    min-width: 90px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #b38cd9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.ex-val {
+    font-size: 14px;
+    color: #e0b3ff;
+    word-break: break-all;
+}
+
+/* STEP */
+.step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0;
+    transition: 0.5s;
+}
+
+.step:hover { transform: translateX(50px); }
+
+.step-icon { width: 50px; height: 50px; flex-shrink: 0; }
+
+.step-icon svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 10px #bda2d5) drop-shadow(0 0 20px #e6e2e8);
+}
+
+/* ENCRYPT BTN */
+.encrypt-btn {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 15px 35px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+    font-size: 16px;
+    background: linear-gradient(90deg, #b38cd9, #e0b3ff, #594f6b);
+    box-shadow: 0 0 10px #b38cd9, 0 0 20px #e0b3ff;
+    transition: 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: rise 2s forwards 1s;
+}
+
+@keyframes rise { to { opacity: 1; transform: translateY(0); } }
+
+.encrypt-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 15px #b38cd9, 0 0 30px #e0b3ff, 0 0 60px #594f6b;
+}
+
+@media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; width: 100%; }
+    .navbar { left: 0; width: 100%; }
+    .formula-grid { grid-template-columns: 1fr; }
+    .exchange { flex-direction: column; align-items: center; }
+    .arrow-col { padding-top: 0; flex-direction: row; }
+}
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="glow"></div>
+
+<div class="layout">
+
+<div class="sidebar">
+    <h3>Diffie-Hellman</h3>
+    <div class="menu">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#how">How it works</a>
+        <a href="#formulas">Formulas</a>
+        <a href="#example">Example</a>
+        <a href="#steps">Steps</a>
+    </div>
+</div>
+
+<div class="main">
+
+<header>
+    <h1>Diffie-Hellman<br>Key Exchange</h1>
+    <a href="trydiffe.html" class="encrypt-btn">ENCRYPT IT</a>
+</header>
+
+<div class="container">
+
+<!-- OVERVIEW -->
+<div class="card" id="overview">
+    <h2>What is Diffie-Hellman?</h2>
+    <p>
+        Diffie-Hellman (1976) is a key exchange protocol that lets two parties — Alice and Bob —
+        agree on a shared secret key over a public, unsecured channel,
+        without ever sending the key itself. It is the foundation of modern secure communication.
+    </p>
+</div>
+
+<!-- HOW -->
+<div class="card" id="how">
+    <h2>How it works</h2>
+
+    <p style="margin-bottom:18px;">
+        Both sides agree on two public numbers: a prime <strong style="color:#e0b3ff;">p</strong>
+        and a base <strong style="color:#e0b3ff;">g</strong>.
+        Each person picks a private secret number, computes a public value, and sends it.
+        By combining their own secret with the other's public value, both arrive at the <em>same shared key</em> —
+        which an eavesdropper cannot compute.
+    </p>
+
+    <div class="exchange">
+        <div class="person">
+            <div class="avatar alice-av">A</div>
+            <div class="person-name">Alice</div>
+            <div class="person-info">
+                Private: <strong style="color:#e0b3ff;">a</strong><br>
+                Computes: A = g<sup>a</sup> mod p<br>
+                Sends → <strong style="color:#e0b3ff;">A</strong>
+            </div>
+        </div>
+
+        <div class="arrow-col">
+            <div class="arrow-line"><span class="arr">→</span> A (public)</div>
+            <div style="height:16px;"></div>
+            <div class="arrow-line">B (public) <span class="arr">←</span></div>
+        </div>
+
+        <div class="public-col">
+            <div class="public-label">Shared Public</div>
+            <div class="public-box">
+                Prime: <strong style="color:#e0b3ff;">p</strong><br>
+                Base: <strong style="color:#e0b3ff;">g</strong>
+            </div>
+            <div class="public-label" style="margin-top:10px;">Shared Secret</div>
+            <div class="public-box" style="border-color:#5dcaa5; color:#5dcaa5;">
+                K = B<sup>a</sup> mod p<br>= A<sup>b</sup> mod p
+            </div>
+        </div>
+
+        <div class="arrow-col">
+            <div class="arrow-line"><span class="arr">→</span> A (public)</div>
+            <div style="height:16px;"></div>
+            <div class="arrow-line">B (public) <span class="arr">←</span></div>
+        </div>
+
+        <div class="person">
+            <div class="avatar bob-av">B</div>
+            <div class="person-name">Bob</div>
+            <div class="person-info">
+                Private: <strong style="color:#5dcaa5;">b</strong><br>
+                Computes: B = g<sup>b</sup> mod p<br>
+                Sends → <strong style="color:#5dcaa5;">B</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FORMULAS -->
+<div class="card" id="formulas">
+    <h2>Formulas</h2>
+    <div class="formula-grid">
+        <div class="formula-box">
+            <div class="formula-title">Alice's public value</div>
+            <div class="formula-math">A = g<sup>a</sup> mod p</div>
+            <div class="formula-note">a = Alice's private secret</div>
+        </div>
+        <div class="formula-box">
+            <div class="formula-title">Bob's public value</div>
+            <div class="formula-math">B = g<sup>b</sup> mod p</div>
+            <div class="formula-note">b = Bob's private secret</div>
+        </div>
+        <div class="formula-box">
+            <div class="formula-title">Alice computes shared key</div>
+            <div class="formula-math">K = B<sup>a</sup> mod p</div>
+            <div class="formula-note">uses Bob's public value</div>
+        </div>
+        <div class="formula-box">
+            <div class="formula-title">Bob computes shared key</div>
+            <div class="formula-math">K = A<sup>b</sup> mod p</div>
+            <div class="formula-note">uses Alice's public value</div>
+        </div>
+    </div>
+    <p style="font-size:13px; color:#b0a2ba; margin-top:10px;">
+        ✓ Both formulas give the same result: <strong style="color:#e0b3ff;">g<sup>ab</sup> mod p</strong>
+    </p>
+</div>
+
+<!-- EXAMPLE -->
+<div class="card" id="example">
+    <h2>Numeric Example</h2>
+    <div class="example-flow">
+        <div class="ex-row">
+            <div class="ex-badge">Public p</div>
+            <div class="ex-val">23 (prime)</div>
+        </div>
+        <div class="ex-row">
+            <div class="ex-badge">Public g</div>
+            <div class="ex-val">5 (primitive root of 23)</div>
+        </div>
+        <div class="ex-row">
+            <div class="ex-badge">Alice private a</div>
+            <div class="ex-val">6</div>
+        </div>
+        <div class="ex-row">
+            <div class="ex-badge">Bob private b</div>
+            <div class="ex-val">15</div>
+        </div>
+        <div class="ex-row">
+            <div class="ex-badge">Alice sends A</div>
+            <div class="ex-val">5⁶ mod 23 = 8</div>
+        </div>
+        <div class="ex-row">
+            <div class="ex-badge">Bob sends B</div>
+            <div class="ex-val">5¹⁵ mod 23 = 19</div>
+        </div>
+        <div class="ex-row" style="border: 1px solid #5dcaa588;">
+            <div class="ex-badge" style="color:#5dcaa5;">Shared Key K</div>
+            <div class="ex-val" style="color:#5dcaa5;">Alice: 19⁶ mod 23 = 2 &nbsp;|&nbsp; Bob: 8¹⁵ mod 23 = 2 ✓</div>
+        </div>
+    </div>
+</div>
+
+<!-- STEPS -->
+<div class="card" id="steps">
+    <h2>Step by Step</h2>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">1</text>
+            </svg>
+        </div>
+        <p>Agree on a public prime number <strong style="color:#e0b3ff;">p</strong> and base <strong style="color:#e0b3ff;">g</strong></p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">2</text>
+            </svg>
+        </div>
+        <p>Alice picks private secret <strong style="color:#e0b3ff;">a</strong>, Bob picks private secret <strong style="color:#5dcaa5;">b</strong></p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">3</text>
+            </svg>
+        </div>
+        <p>Alice computes <strong style="color:#e0b3ff;">A = g<sup>a</sup> mod p</strong> and sends it to Bob</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">4</text>
+            </svg>
+        </div>
+        <p>Bob computes <strong style="color:#5dcaa5;">B = g<sup>b</sup> mod p</strong> and sends it to Alice</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">5</text>
+            </svg>
+        </div>
+        <p>Alice computes <strong style="color:#e0b3ff;">K = B<sup>a</sup> mod p</strong> — Bob computes <strong style="color:#5dcaa5;">K = A<sup>b</sup> mod p</strong></p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">6</text>
+            </svg>
+        </div>
+        <p>Both arrive at the same shared secret <strong style="color:#5dcaa5;">K</strong> — never sent over the network!</p>
+    </div>
+
+</div>
+</div><!-- /container -->
+</div><!-- /main -->
+</div><!-- /layout -->
+</body>
+</html>

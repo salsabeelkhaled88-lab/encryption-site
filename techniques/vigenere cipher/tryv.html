@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Vigenere</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: radial-gradient(circle at left, #a296b8, #0a0613);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+      }
+
+      /* HEADER */
+      .header {
+        text-align: center;
+        margin-top: 40px;
+      }
+      h1 {
+        animation: fadeDown 1s ease;
+      }
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .header h1 {
+        font-size: clamp(28px, 6vw, 50px);
+        color: #dec6f7;
+        letter-spacing: 3px;
+        text-shadow:
+          0 0 5px #fff,
+          0 0 10px #716c74,
+          0 0 20px #b38cd9,
+          0 0 40px #b0a2ba,
+          0 0 80px #573d69;
+      }
+
+      .header p {
+        font-size: clamp(14px, 3vw, 20px);
+        color: #d7bde2;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: intro 1.5s ease forwards;
+      }
+
+      @keyframes intro {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* GRID */
+      .grid {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: moveGrid 20s linear infinite;
+      }
+
+      @keyframes moveGrid {
+        100% {
+          transform: translate(-60px, -60px);
+        }
+      }
+
+      /* WRAPPER */
+      .wrapper {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      /* CARD CONTAINER */
+      .card-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        transform-style: preserve-3d;
+        transition: transform 0.8s;
+      }
+
+      /* GLOW BORDER */
+      .card-container::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 22px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          #302538,
+          #3a2e47,
+          #573d69,
+          transparent
+        );
+        background-size: 300% 100%;
+        animation: borderRotate 4s linear infinite;
+        filter: blur(40px);
+        z-index: -1;
+      }
+
+      @keyframes borderRotate {
+        100% {
+          background-position: 300% 0%;
+        }
+      }
+
+      .card-container.flip {
+        transform: rotateY(180deg);
+      }
+
+      /* CARD */
+      .card {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at center, #1d1629, #605775b1);
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+        backface-visibility: hidden;
+        color: white;
+
+        box-shadow:
+          0 0 5px #fff,
+          0 0 10px #716c74,
+          0 0 20px #b38cd9,
+          0 0 40px #b0a2ba,
+          0 0 80px #573d69;
+        animation: fadeUp 1.5s ease;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* BACK */
+      .back {
+        transform: rotateY(180deg);
+      }
+
+      /* BUTTON */
+      .toggle {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #cea6ca;
+        border: none;
+        padding: 10px;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+
+      /* INPUT */
+      input {
+        width: 90%;
+        padding: 12px;
+        margin: 12px 0;
+        border-radius: 12px;
+        border: 1px solid #7852935e;
+        background: #3f384f5a;
+        color: #a17abc;
+
+        box-shadow:
+          inset 0 0 5px #716e6e,
+          inset 0 0 10px #bb98cf,
+          inset 0 0 20px #2b2432;
+      }
+
+      /* BUTTON */
+      .run {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: transparent;
+        border: 1px solid #b38cd9;
+        color: #e0b3ff;
+        border-radius: 50px;
+        cursor: pointer;
+      }
+
+      .run:hover {
+        background: #e1c3f3;
+        color: black;
+      }
+
+      /* RESULT */
+      .result {
+        margin-top: 15px;
+        font-size: 22px;
+        color: #e0b3ff;
+      }
+
+      /* MOBILE */
+      @media (max-width: 480px) {
+        .card {
+          padding: 15px;
+        }
+
+        input {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="grid"></div>
+
+    <div class="header">
+      <h1>VIGENERE TECHNIQUE</h1>
+    </div>
+
+    <div class="wrapper">
+      <div class="card-container" id="card">
+        <!-- ENCRYPT -->
+        <div class="card">
+          <button class="toggle" onclick="flip()">⇄</button>
+
+          <h2>Encrypt</h2>
+          <input id="textE" placeholder="Plain Text" />
+          <input id="keyE" placeholder="Keyword" />
+
+          <button class="run" onclick="encrypt()">Encrypt</button>
+          <div class="result" id="outE"></div>
+        </div>
+
+        <!-- DECRYPT -->
+        <div class="card back">
+          <button class="toggle" onclick="flip()">⇄</button>
+
+          <h2>Decrypt</h2>
+          <input id="textD" placeholder="Cipher Text" />
+          <input id="keyD" placeholder="Keyword" />
+
+          <button class="run" onclick="decrypt()">Decrypt</button>
+          <div class="result" id="outD"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function flip() {
+        document.getElementById("card").classList.toggle("flip");
+      }
+
+      function vigenere(text, key, encrypt = true) {
+        let result = "";
+        key = key.toUpperCase();
+        let j = 0;
+
+        for (let i = 0; i < text.length; i++) {
+          let c = text[i];
+
+          if (/[A-Za-z]/.test(c)) {
+            let shift = key.charCodeAt(j % key.length) - 65;
+            if (!encrypt) shift = -shift;
+
+            if (c >= "A" && c <= "Z") {
+              let code = ((c.charCodeAt(0) - 65 + shift + 26) % 26) + 65;
+              result += String.fromCharCode(code);
+            } else {
+              let code = ((c.charCodeAt(0) - 97 + shift + 26) % 26) + 97;
+              result += String.fromCharCode(code);
+            }
+
+            j++;
+          } else {
+            result += c;
+          }
+        }
+
+        return result;
+      }
+
+      function encrypt() {
+        let t = document.getElementById("textE").value;
+        let k = document.getElementById("keyE").value;
+        document.getElementById("outE").innerText = vigenere(t, k, true);
+      }
+
+      function decrypt() {
+        let t = document.getElementById("textD").value;
+        let k = document.getElementById("keyD").value;
+        document.getElementById("outD").innerText = vigenere(t, k, false);
+      }
+    </script>
+  </body>
+</html>

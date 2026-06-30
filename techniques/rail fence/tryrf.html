@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Rail Fence</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: radial-gradient(circle at left, #a296b8, #0a0613);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+      }
+      .grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid {
+  100% { transform: translate(-60px, -60px); }
+}
+
+      h1 {
+        animation: fadeDown 1s ease;
+        color: #dec6f7;
+        text-shadow: 0 0 10px #b38cd9;
+      }
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .wrapper {
+        width: 100%;
+        max-width: 420px;
+      }
+      .card-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1/1;
+        max-height: 420px;
+        transform-style: preserve-3d;
+        transition: transform 1s ease-in-out;
+      }
+      .card-container.flip {
+        transform: rotateY(180deg);
+      }
+      .card {
+        position: absolute;
+        width: 100%;
+        height: 110%;
+        background: radial-gradient(circle at center, #1d1629, #605775b1);
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+        color: #b38cd9;
+        backface-visibility: hidden;
+        box-shadow: 0 0 20px #b38cd9;
+        animation: fadeUp 1.5s ease;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .back {
+        transform: rotateY(180deg);
+      }
+      .toggle {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #cea6ca;
+        border: none;
+        padding: 15px;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+      input {
+        width: 90%;
+        padding: 14px;
+        margin: 12px 0;
+        border-radius: 12px;
+        border: none;
+        background: #3f384f5a;
+        color: #a17abc;
+        box-shadow:
+          inset 0 0 5px #716e6e,
+          inset 0 0 10px #bb98cf,
+          inset 0 0 20px #2b2432;
+      }
+      .key-box {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        margin-top: 20px;
+      }
+      .key-btn {
+        background: #b38cd9;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 50px;
+        cursor: pointer;
+      }
+      .key-value {
+        font-size: 24px;
+        color: #e0b3ff;
+      }
+      .run {
+        margin-top: 30px;
+        padding: 15px;
+        border-radius: 50px;
+        border: 1px solid #b38cd9;
+        background: transparent;
+        color: #e0b3ff;
+        cursor: pointer;
+      }
+      .run:hover {
+      background: #e0b3ff;
+      color: #0f1c3f;
+      box-shadow:
+        0 0 10px #e0b3ff,
+        0 0 30px #e0b3ff,
+        0 0 60px #e0b3ff;
+    }
+      .result {
+
+        margin-top: 15px;
+        font-size: 22px;
+        color: #e0b3ff;
+        min-height: 24px;
+      }
+      .pattern {
+        margin-top: 15px;
+        color: #e0b3ff;
+        font-family: monospace;
+        white-space: pre;
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 1s ease,
+          transform 1s ease;
+      }
+      .pattern.show {
+      
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .rails-title {
+  font-size: 18px;
+  color: #e0b3ff;
+  margin-top: 10px;
+  text-shadow: 0 0 5px #b38cd9;
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="header">
+      <h1>RAIL FENCE CIPHER</h1>
+     
+    </div>
+    <div class="wrapper">
+      <div class="card-container" id="card">
+        <!-- ENCRYPT -->
+        <div class="card">
+  <button class="toggle" onclick="flip()">⇄</button>
+  <h2>Encrypt</h2>
+  <input id="textE" placeholder="Enter text" />
+
+  <!-- العنوان الجديد -->
+  <h3 class="rails-title">Rails Counter</h3>
+
+  <div class="key-box">
+    <button class="key-btn" onclick="changeRails('E', -1)">-</button>
+    <span class="key-value" id="railsE">3</span>
+    <button class="key-btn" onclick="changeRails('E', 1)">+</button>
+  </div>
+
+  <button class="run" onclick="encrypt()">Encrypt</button>
+  <button class="run" onclick="showPattern('E')">Show Pattern</button>
+  <div class="result" id="outE"></div>
+  <div class="pattern" id="patternE"></div>
+</div>
+
+        <!-- DECRYPT -->
+        <div class="card back">
+          <button class="toggle" onclick="flip()">⇄</button>
+          <h2>Decrypt</h2>
+          <input id="textD" placeholder="Enter cipher" />
+           <h3 class="rails-title">Rails Counter</h3>
+          <div class="key-box">
+            <button class="key-btn" onclick="changeRails('D', -1)">-</button>
+            <span class="key-value" id="railsD">3</span>
+            <button class="key-btn" onclick="changeRails('D', 1)">+</button>
+          </div class="buttons">
+          <button class="run" onclick="decrypt()">Decrypt</button>
+          <button class="run" onclick="showPattern('D')">Show Pattern</button>
+          <div class="result" id="outD"></div>
+          <div class="pattern" id="patternD"></div>
+         
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let railsE = 3,
+        railsD = 3;
+      function flip() {
+        document.getElementById("card").classList.toggle("flip");
+      }
+      function changeRails(type, v) {
+        if (type === "E") {
+          railsE = Math.max(2, railsE + v);
+          document.getElementById("railsE").innerText = railsE;
+        } else {
+          railsD = Math.max(2, railsD + v);
+          document.getElementById("railsD").innerText = railsD;
+        }
+      }
+      function railFenceEncrypt(text, rails) {
+        let fence = Array.from({ length: rails }, () => []);
+        let rail = 0,
+          dir = 1;
+        for (let c of text) {
+          fence[rail].push(c);
+          rail += dir;
+          if (rail === rails - 1 || rail === 0) dir *= -1;
+        }
+        return fence.flat().join("");
+      }
+      function railFenceDecrypt(cipher, rails) {
+        let len = cipher.length;
+        let fence = Array.from({ length: rails }, () => Array(len).fill(null));
+        let rail = 0,
+          dir = 1;
+        for (let i = 0; i < len; i++) {
+          fence[rail][i] = "*";
+          rail += dir;
+          if (rail === rails - 1 || rail === 0) dir *= -1;
+        }
+        let idx = 0;
+        for (let r = 0; r < rails; r++) {
+          for (let i = 0; i < len; i++) {
+            if (fence[r][i] === "*" && idx < len) {
+              fence[r][i] = cipher[idx++];
+            }
+          }
+        }
+        let result = "";
+        rail = 0;
+        dir = 1;
+        for (let i = 0; i < len; i++) {
+          result += fence[rail][i];
+          rail += dir;
+          if (rail === rails - 1 || rail === 0) dir *= -1;
+        }
+        return result;
+      }
+      function typeEffect(element, text) {
+        element.innerHTML = "";
+        let i = 0;
+        let interval = setInterval(() => {
+          element.innerHTML += text[i];
+          i++;
+          if (i >= text.length) clearInterval(interval);
+        }, 30);
+      }
+      function encrypt() {
+        let t = document.getElementById("textE").value;
+        let res = railFenceEncrypt(t, railsE);
+        typeEffect(document.getElementById("outE"), res);
+      }
+      function decrypt() {
+        let t = document.getElementById("textD").value;
+        let res = railFenceDecrypt(t, railsD);
+        typeEffect(document.getElementById("outD"), res);
+      }
+function showPattern(type) {
+  let t = (type === "E" ? document.getElementById("textE").value 
+                        : document.getElementById("textD").value);
+  let rails = (type === "E" ? railsE : railsD);
+  let len = t.length;
+  let fence = Array.from({ length: rails }, () => Array(len).fill(" "));
+
+  if (type === "E") {
+    // 🔹 باترن التشفير (Encrypt): توزيع النص الأصلي → cipher
+    let rail = 0, dir = 1;
+    for (let i = 0; i < len; i++) {
+      fence[rail][i] = t[i];
+      rail += dir;
+      if (rail === rails - 1 || rail === 0) dir *= -1;
+    }
+  } else {
+    // 🔹 باترن فك التشفير (Decrypt): توزيع الـ cipher → plaintext
+    let rail = 0, dir = 1;
+    // أول خطوة: نحط نجوم في أماكن المرور
+    for (let i = 0; i < len; i++) {
+      fence[rail][i] = "*";
+      rail += dir;
+      if (rail === rails - 1 || rail === 0) dir *= -1;
+    }
+    // ثاني خطوة: نملأ النجوم بحروف الـ cipher
+    let idx = 0;
+    for (let r = 0; r < rails; r++) {
+      for (let i = 0; i < len; i++) {
+        if (fence[r][i] === "*" && idx < len) {
+          fence[r][i] = t[idx++];
+        }
+      }
+    }
+  }
+
+  // بناء الباترن النهائي
+  let pattern = "";
+  for (let r = 0; r < rails; r++) {
+    pattern += fence[r].join("") + "\n";
+  }
+
+  let el = document.getElementById(type === "E" ? "patternE" : "patternD");
+  el.innerText = pattern;
+
+  // أنيميشن الظهور
+  el.classList.remove("show");
+  setTimeout(() => el.classList.add("show"), 50);
+}
+
+
+
+
+    </script>
+  </body>
+</html>

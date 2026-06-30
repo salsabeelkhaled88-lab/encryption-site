@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Substitution</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: radial-gradient(circle at left, #a296b8, #0a0613);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .header { text-align: center; margin-top: 40px; }
+
+        h1 { animation: fadeDown 1s ease; }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-size: clamp(24px, 5vw, 46px);
+            color: #dec6f7;
+            letter-spacing: 3px;
+            text-shadow:
+                0 0 5px #fff,
+                0 0 10px #716c74,
+                0 0 20px #b38cd9,
+                0 0 40px #b0a2ba,
+                0 0 80px #573d69;
+        }
+
+        .header p {
+            font-size: clamp(14px, 3vw, 18px);
+            color: #d7bde2;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: intro 1.5s ease forwards;
+        }
+
+        @keyframes intro {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* GRID */
+        .grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            100% { transform: translate(-60px, -60px); }
+        }
+
+        /* WRAPPER */
+        .wrapper {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* CARD CONTAINER */
+        .card-container {
+            position: relative;
+            width: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+        }
+
+        /* GLOW BORDER */
+        .card-container::before {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 22px;
+            background: linear-gradient(90deg, transparent, #302538, #3a2e47, #573d69, transparent);
+            background-size: 300% 100%;
+            animation: borderRotate 4s linear infinite;
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        @keyframes borderRotate {
+            100% { background-position: 300% 0%; }
+        }
+
+        .card-container.flip { transform: rotateY(180deg); }
+
+        /* CARD */
+        .card {
+            position: absolute;
+            width: 100%;
+            background: radial-gradient(circle at center, #1d1629, #605775b1);
+            border-radius: 20px;
+            padding: 24px 20px;
+            text-align: center;
+            backface-visibility: hidden;
+            color: white;
+            box-shadow:
+                0 0 5px #fff,
+                0 0 10px #716c74,
+                0 0 20px #b38cd9,
+                0 0 40px #b0a2ba,
+                0 0 80px #573d69;
+            animation: fadeUp 1.5s ease;
+        }
+
+        /* front card sets the height for both */
+        .card.front { position: relative; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .back { transform: rotateY(180deg); top: 0; }
+
+        /* TOGGLE BUTTON */
+        .toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #cea6ca;
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* INPUT */
+        input, textarea {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: 1px solid #7852935e;
+            background: #3f384f5a;
+            color: #a17abc;
+            font-family: Arial;
+            resize: none;
+            box-shadow:
+                inset 0 0 5px #716e6e,
+                inset 0 0 10px #bb98cf,
+                inset 0 0 20px #2b2432;
+        }
+
+        input::placeholder, textarea::placeholder { color: #a17abc99; }
+
+        /* KEY DISPLAY */
+        .key-display {
+            width: 90%;
+            margin: 6px auto;
+            background: #2a1f3588;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: #c9a8e8;
+            text-align: left;
+            letter-spacing: 1px;
+            word-break: break-all;
+            border: 1px solid #7852935e;
+        }
+
+        .key-label {
+            font-size: 11px;
+            color: #9b79b3;
+            margin-top: 4px;
+        }
+
+        /* RUN BUTTON */
+        .run {
+            margin-top: 12px;
+            padding: 10px 24px;
+            background: transparent;
+            border: 1px solid #b38cd9;
+            color: #e0b3ff;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .run:hover { background: #e1c3f3; color: black; }
+
+        /* RESULT */
+        .result {
+            margin-top: 12px;
+            font-size: 20px;
+            color: #e0b3ff;
+            word-break: break-all;
+            min-height: 28px;
+        }
+
+        /* RANDOM KEY BUTTON */
+        .randomize {
+            margin: 6px 0 0;
+            padding: 6px 16px;
+            background: transparent;
+            border: 1px solid #7852938a;
+            color: #c9a8e8;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .randomize:hover { background: #7852931a; }
+
+        /* MOBILE */
+        @media (max-width: 480px) {
+            .card { padding: 16px; }
+            input, textarea { width: 100%; }
+            .key-display { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="grid"></div>
+
+<div class="header">
+    <h1>SUBSTITUTION CIPHER</h1>
+    <p>Replace every letter with a secret mapping</p>
+</div>
+
+<div class="wrapper">
+    <div class="card-container" id="card">
+
+        <!-- ENCRYPT (front) -->
+        <div class="card front">
+            <button class="toggle" onclick="flip()">⇄</button>
+            <h2>Encrypt</h2>
+            <input id="textE" placeholder="Plain Text" />
+            <input id="keyInputE" placeholder="26-letter key (e.g. QWERTYUIOPASDFGHJKLZXCVBNM)" maxlength="26" oninput="syncKey(this.value,'E')" />
+            <button class="randomize" onclick="randomKey()">🎲 Random Key</button>
+            <div class="key-label">Plain:  ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+            <div class="key-display" id="keyShowE">QWERTYUIOPASDFGHJKLZXCVBNM</div>
+            <button class="run" onclick="doEncrypt()">Encrypt</button>
+            <div class="result" id="outE"></div>
+        </div>
+
+        <!-- DECRYPT (back) -->
+        <div class="card back">
+            <button class="toggle" onclick="flip()">⇄</button>
+            <h2>Decrypt</h2>
+            <input id="textD" placeholder="Cipher Text" />
+            <input id="keyInputD" placeholder="26-letter key used for encryption" maxlength="26" oninput="syncKey(this.value,'D')" />
+            <button class="randomize" style="visibility:hidden;">.</button>
+            <div class="key-label">Plain:  ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+            <div class="key-display" id="keyShowD">QWERTYUIOPASDFGHJKLZXCVBNM</div>
+            <button class="run" onclick="doDecrypt()">Decrypt</button>
+            <div class="result" id="outD"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let currentKey = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+
+    function flip() {
+        document.getElementById('card').classList.toggle('flip');
+    }
+
+    function syncKey(val, side) {
+        val = val.toUpperCase().replace(/[^A-Z]/g, '');
+        currentKey = val;
+        document.getElementById('keyInputE').value = val;
+        document.getElementById('keyInputD').value = val;
+        document.getElementById('keyShowE').textContent = val || '(enter key)';
+        document.getElementById('keyShowD').textContent = val || '(enter key)';
+    }
+
+    function randomKey() {
+        let arr = ALPHA.split('');
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        const k = arr.join('');
+        syncKey(k, 'E');
+    }
+
+    function substitute(text, key, encrypt) {
+        if (!key || key.length !== 26) return '⚠ Key must be exactly 26 unique letters';
+        const uniqueChars = new Set(key.toUpperCase());
+        if (uniqueChars.size !== 26) return '⚠ Key must have 26 unique letters (no repeats)';
+
+        key = key.toUpperCase();
+        let result = '';
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (/[A-Za-z]/.test(c)) {
+                const isUpper = c === c.toUpperCase();
+                const cu = c.toUpperCase();
+                let mapped;
+                if (encrypt) {
+                    mapped = key[ALPHA.indexOf(cu)];
+                } else {
+                    mapped = ALPHA[key.indexOf(cu)];
+                }
+                result += isUpper ? mapped : mapped.toLowerCase();
+            } else {
+                result += c;
+            }
+        }
+        return result;
+    }
+
+    function doEncrypt() {
+        const t = document.getElementById('textE').value;
+        document.getElementById('outE').textContent = substitute(t, currentKey, true);
+    }
+
+    function doDecrypt() {
+        const t = document.getElementById('textD').value;
+        document.getElementById('outD').textContent = substitute(t, currentKey, false);
+    }
+</script>
+</body>
+</html>

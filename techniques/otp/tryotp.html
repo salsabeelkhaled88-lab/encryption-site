@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Neon OTP</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial;
+  background: radial-gradient(circle at center, #a296b8, #0a0613);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  font-size: clamp(28px, 6vw, 50px);
+  color: #dec6f7;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+}
+
+/* GRID */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid {
+  100% { transform: translate(-60px, -60px); }
+}
+
+/* WRAPPER */
+.wrapper {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* CARD CONTAINER */
+.card-container {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  transform-style: preserve-3d;
+  transition: 0.8s;
+}
+
+/* BORDER GLOW */
+.card-container::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #302538,
+    #3a2e47,
+    #573d69,
+    transparent
+  );
+  background-size: 300% 100%;
+  animation: borderRotate 4s linear infinite;
+  filter: blur(40px);
+  z-index: -1;
+}
+
+@keyframes borderRotate {
+  100% { background-position: 300% 0%; }
+}
+
+.card-container.flip {
+  transform: rotateY(180deg);
+}
+
+/* CARD */
+.card {
+  position: absolute;
+  width: 100%;
+  height: 110%;
+  background: radial-gradient(circle at center, #1d1629, #605775b1);
+  border-radius: 20px;
+  padding: 25px;
+  text-align: center;
+  color: #b38cd9;
+  backface-visibility: hidden;
+
+  box-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+
+  animation: fadeUp 1.5s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.back {
+  transform: rotateY(180deg);
+}.toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #df9ad8;
+  border: none;
+  padding: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+   box-shadow:
+    inset 0 0 5px #716e71,
+    inset 0 0 10px #5e0c8e,
+    inset 0 0 20px #a791be;
+}
+
+
+/* INPUT */
+input, textarea {
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 12px;
+  border: none;
+  background: #3f384f5a;
+  color: #e0b3ff;
+
+  box-shadow:
+    inset 0 0 5px #716e6e,
+    inset 0 0 10px #bb98cf,
+    inset 0 0 20px #2b2432;
+}
+
+/* BUTTON */
+button {
+  margin-top: 10px;
+  padding: 14px 20px;
+  border: 1px solid #b38cd9;
+  border-radius: 50px;
+  cursor: pointer;
+  background: transparent;
+  color: #e0b3ff;
+  transition: 0.4s;
+   box-shadow:
+    inset 0 0 5px #716e6e,
+    inset 0 0 10px #bb98cf,
+    inset 0 0 20px #2b2432;
+}
+
+button:hover {
+  background: #b38cd9;
+  color: black;
+}
+
+/* KEY STYLE (زي Caesar) */
+.key-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.key-btn {
+  background: #b38cd9;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.key-value {
+  font-size: 20px;
+  color: #e0b3ff;
+}
+
+/* RESULT */
+.result {
+  margin-top: 15px;
+  font-size: 18px;
+  color: #e0b3ff;
+  word-break: break-word;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="grid"></div>
+
+<div class="header">
+  <h1>ONE TIME PAD</h1>
+</div>
+
+<div class="wrapper">
+<div class="card-container" id="card">
+
+<!-- ENCRYPT -->
+<div class="card">
+
+<button onclick="flip()" class="toggle">⇄</button>
+
+<h2>Encrypt</h2>
+
+<input id="textE" placeholder="Enter text">
+
+<textarea id="keyE" placeholder="Binary Key"></textarea>
+
+<button onclick="generateKey()">Generate Key</button><br>
+
+
+<button onclick="encrypt()" >Encrypt</button>
+
+<div class="result" id="outE"></div>
+</div>
+
+<!-- DECRYPT -->
+<div class="card back">
+
+<button onclick="flip()" class="toggle">⇄</button>
+
+<h2>Decrypt</h2>
+
+<input id="textD" placeholder="Enter cipher">
+
+<textarea id="keyD" placeholder="Binary Key"></textarea>
+
+<button onclick="decrypt()">Decrypt</button>
+
+<div class="result" id="outD"></div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+function flip(){
+  document.getElementById("card").classList.toggle("flip");
+}
+
+function textToBinary(text){
+  return text.split('').map(c =>
+    c.charCodeAt(0).toString(2).padStart(8,'0')
+  ).join('');
+}
+
+function xor(a,b){
+  let r="";
+  for(let i=0;i<a.length;i++){
+    r += a[i]===b[i] ? "0":"1";
+  }
+  return r;
+}
+
+/* KEY */
+function generateKey(){
+  let bin = textToBinary(document.getElementById("textE").value);
+  let key="";
+  for(let i=0;i<bin.length;i++){
+    key += Math.round(Math.random());
+  }
+  document.getElementById("keyE").value = key;
+}
+
+/* ENCRYPT */
+function encrypt(){
+  let t = document.getElementById("textE").value;
+  let k = document.getElementById("keyE").value;
+
+  let bin = textToBinary(t);
+
+  if(k.length !== bin.length){
+    alert("Key must match binary length!");
+    return;
+  }
+
+  let c = xor(bin,k);
+  document.getElementById("outE").innerText = "Cipher: " + c;
+}
+
+/* DECRYPT */
+function decrypt(){
+  let c = document.getElementById("textD").value;
+  let k = document.getElementById("keyD").value;
+
+  if(c.length !== k.length){
+    alert("Key must match cipher length!");
+    return;
+  }
+
+  let bin = xor(c,k);
+  let text="";
+
+  for(let i=0;i<bin.length;i+=8){
+    text += String.fromCharCode(parseInt(bin.slice(i,i+8),2));
+  }
+
+  document.getElementById("outD").innerText = "Text: " + text;
+}
+
+</script>
+
+</body>
+</html>

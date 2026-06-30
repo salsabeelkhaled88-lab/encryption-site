@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Neon RSA</title>
+
+<style>
+
+/* ===== نفس ستايل Caesar 100% ===== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial;
+  background: radial-gradient(circle at center, #a296b8, #0a0613);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+h1{
+  animation: fadeDown 1s ease;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-40px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  font-size: clamp(28px, 6vw, 50px);
+  color: #dec6f7;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+}
+
+/* GRID */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: moveGrid 20s linear infinite;
+}
+
+@keyframes moveGrid {
+  100% { transform: translate(-60px, -60px); }
+}
+
+/* WRAPPER */
+.wrapper {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* CARD */
+.card-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 420px;
+  transform-style: preserve-3d;
+  transition: 0.8s;
+}
+
+.card-container.flip {
+  transform: rotateY(180deg);
+}
+
+/* BORDER GLOW */
+.card-container::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #302538,
+    #3a2e47,
+    #573d69,
+    transparent
+  );
+  background-size: 300% 100%;
+  animation: borderRotate 4s linear infinite;
+  filter: blur(40px);
+  z-index: -1;
+}
+
+@keyframes borderRotate {
+  100% { background-position: 300% 0%; }
+}
+
+/* CARD */
+.card {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #1d1629, #605775b1);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  color: #b38cd9;
+  backface-visibility: hidden;
+
+  box-shadow:
+    0 0 5px #fff,
+    0 0 10px #716c74,
+    0 0 20px #b38cd9,
+    0 0 40px #b0a2ba,
+    0 0 80px #573d69;
+     animation: fadeUp 1.5s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+.back { transform: rotateY(180deg); }
+
+/* BUTTON */
+.toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #cea6ca;
+  border: none;
+  padding: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* INPUT */
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 12px;
+  border: none;
+  background: #3f384f5a;
+  color: #a17abc;
+}
+
+/* KEY BUTTONS */
+.key-box {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.key-btn {
+  background: #b38cd9;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+/* RUN */
+.run {
+  margin-top: 15px;
+  padding: 20px;
+  border-radius: 50px;
+  border: 1px solid #b38cd9;
+  background: transparent;
+  color: #e0b3ff;
+  cursor: pointer;
+  transition: 0.5s;
+}
+
+.run:hover {
+  background: #b38cd9;
+  color: black;
+}
+
+/* RESULT */
+.result {
+  margin-top: 10px;
+  font-size: 18px;
+  color: #e0b3ff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="grid"></div>
+
+<div class="header">
+  <h1>RSA CIPHER</h1>
+</div>
+
+<div class="wrapper">
+<div class="card-container" id="card">
+
+<!-- ENCRYPT -->
+<div class="card">
+
+<button class="toggle" onclick="flip()">⇄</button>
+
+<h2>Encrypt</h2>
+
+<input id="textE" placeholder="Enter text">
+
+<div class="key-box">
+  <input id="e" placeholder="Public key e" style="flex:1;">
+  <input id="nE" placeholder="n" style="flex:1;">
+</div>
+
+<button class="key-btn" onclick="generateKeys()">Generate Key</button><br>
+
+<button class="run" onclick="encrypt()">Encrypt</button>
+
+<div class="result" id="outE"></div>
+</div>
+
+<!-- DECRYPT -->
+<div class="card back">
+
+<button class="toggle" onclick="flip()">⇄</button>
+
+<h2>Decrypt</h2>
+
+<input id="textD" placeholder="Enter cipher (comma separated)">
+
+<div class="key-box">
+  <input id="d" placeholder="Private key d" style="flex:1;">
+  <input id="nD" placeholder="n" style="flex:1;">
+</div>
+
+<button class="run" onclick="decrypt()">Decrypt</button>
+
+<div class="result" id="outD"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+function flip(){
+  document.getElementById("card").classList.toggle("flip");
+}
+
+/* ===== RSA MATH ===== */
+function modPow(base, exp, mod){
+  let result = 1;
+  base = base % mod;
+
+  while(exp > 0){
+    if(exp % 2 === 1) result = (result * base) % mod;
+    base = (base * base) % mod;
+    exp = Math.floor(exp / 2);
+  }
+  return result;
+}
+
+/* ===== TEXT ENCRYPT ===== */
+function encrypt(){
+  let text = document.getElementById("textE").value;
+  let e = parseInt(document.getElementById("e").value);
+  let n = parseInt(document.getElementById("nE").value);
+
+  let res = [];
+
+  for(let ch of text){
+    let m = ch.charCodeAt(0);
+    res.push(modPow(m, e, n));
+  }
+
+  document.getElementById("outE").innerText = res.join(",");
+}
+
+/* ===== TEXT DECRYPT ===== */
+function decrypt(){
+  let arr = document.getElementById("textD").value.split(",");
+  let d = parseInt(document.getElementById("d").value);
+  let n = parseInt(document.getElementById("nD").value);
+
+  let res = "";
+
+  for(let c of arr){
+    let m = modPow(parseInt(c), d, n);
+    res += String.fromCharCode(m);
+  }
+
+  document.getElementById("outD").innerText = res;
+}
+
+/* ===== GENERATE KEYS (NO DEFAULTS) ===== */
+
+function getPrime(){
+  const primes = [11,13,17,19,23,29,31,37,41,43,47];
+  return primes[Math.floor(Math.random() * primes.length)];
+}
+
+function modInverse(e, phi){
+  for(let d=1; d<phi; d++){
+    if((e*d)%phi === 1) return d;
+  }
+  return 1;
+}
+
+function generateKeys(){
+
+  let p = getPrime();
+  let q = getPrime();
+
+  while(q === p){
+    q = getPrime();
+  }
+
+  let n = p * q;
+  let phi = (p-1)*(q-1);
+
+  let e = 3;
+  while(phi % e === 0){
+    e += 2;
+  }
+
+  let d = modInverse(e, phi);
+
+  document.getElementById("e").value = e;
+  document.getElementById("nE").value = n;
+
+  document.getElementById("d").value = d;
+  document.getElementById("nD").value = n;
+}
+
+</script>
+
+</body>
+</html>

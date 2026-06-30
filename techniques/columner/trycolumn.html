@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Columnar</title>
+    <style>
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: radial-gradient(circle at left, #a296b8, #0a0613);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .grid {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: moveGrid 20s linear infinite;
+      }
+      @keyframes moveGrid { 100% { transform: translate(-60px, -60px); } }
+
+      .header { text-align: center; margin-bottom: 30px; }
+      .header h1 {
+        font-size: clamp(28px, 6vw, 50px);
+        color: #dec6f7;
+        letter-spacing: 3px;
+        text-shadow:
+          0 0 5px #fff,
+          0 0 10px #716c74,
+          0 0 20px #b38cd9,
+          0 0 40px #b0a2ba,
+          0 0 80px #573d69;
+        animation: fadeDown 1s ease;
+      }
+      @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-40px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .wrapper { max-width: 420px; width: 100%; }
+
+      .card-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1/1;
+        transform-style: preserve-3d;
+        transition: 1s;
+      }
+      .card-container.flip { transform: rotateY(180deg); }
+
+      .card {
+        margin-top: 60px;
+        position: absolute;
+        width: 100%;
+        height: 110%;
+        padding: 20px;
+        background: radial-gradient(circle at center, #1d1629, #605775b1);
+        border-radius: 20px;
+        text-align: center;
+        color: #b38cd9;
+        backface-visibility: hidden;
+        box-shadow: 0 0 20px #b38cd9;
+        animation: fadeUp 1.5s ease;
+      }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .back { transform: rotateY(180deg); }
+
+      .toggle {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #cea6ca;
+        border: none;
+        padding: 10px;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+
+      input {
+        width: 90%;
+        padding: 14px;
+        margin: 12px 0;
+        border-radius: 12px;
+        border: none;
+        background: #3f384f5a;
+        color: #a17abc;
+        box-shadow:
+          inset 0 0 5px #716e6e,
+          inset 0 0 10px #bb98cf,
+          inset 0 0 20px #2b2432;
+      }
+
+      .run {
+        margin-top: 30px;
+        padding: 15px;
+        border-radius: 50px;
+        border: 1px solid #b38cd9;
+        background: transparent;
+        color: #e0b3ff;
+        cursor: pointer;
+      }
+      .run:hover {
+        background: #e0b3ff;
+        color: #0f1c3f;
+        box-shadow: 0 0 10px #e0b3ff, 0 0 30px #e0b3ff, 0 0 60px #e0b3ff;
+      }
+
+      .result {
+        margin-top: 15px;
+        font-size: 22px;
+        color: #e0b3ff;
+        min-height: 24px;
+      }
+
+      .pattern {
+        margin-top: 15px;
+        color: #e0b3ff;
+        font-family: monospace;
+        white-space: pre;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: 1s;
+      }
+      .pattern.show { opacity: 1; transform: translateY(0); }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="header"><h1>COLUMNAR TRANSPOSITION</h1></div>
+    <div class="wrapper">
+      <div class="card-container" id="card">
+
+        <!-- ENCRYPT -->
+        <div class="card">
+          <button class="toggle" onclick="flip()">⇄</button>
+          <h2>Encrypt</h2>
+          <input id="textE" placeholder="Enter text" />
+          <input id="keyE" placeholder="Enter keyword" />
+          <button class="run" onclick="encrypt()">Encrypt</button>
+          <button class="run" onclick="showPattern('E')">Show Pattern</button>
+          <div class="result" id="outE"></div>
+          <div class="pattern" id="patternE"></div>
+        </div>
+
+        <!-- DECRYPT -->
+        <div class="card back">
+          <button class="toggle" onclick="flip()">⇄</button>
+          <h2>Decrypt</h2>
+          <input id="textD" placeholder="Enter cipher" />
+          <input id="keyD" placeholder="Enter keyword" />
+          <button class="run" onclick="decrypt()">Decrypt</button>
+          <button class="run" onclick="showPattern('D')">Show Pattern</button>
+          <div class="result" id="outD"></div>
+          <div class="pattern" id="patternD"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      function flip() {
+        document.getElementById("card").classList.toggle("flip");
+      }
+
+      // Returns column order: each letter gets its alphabetical rank (1-based), handling duplicates
+      function getOrder(keyword) {
+        let upper = keyword.toUpperCase().split("");
+        let sorted = [...upper].sort();
+        let used = {};
+        return upper.map(c => {
+          if (used[c] === undefined) used[c] = 0;
+          // find the next occurrence of c in sorted (after previously used ones)
+          let count = used[c];
+          let idx = -1;
+          for (let i = 0, seen = 0; i < sorted.length; i++) {
+            if (sorted[i] === c) {
+              if (seen === count) { idx = i; break; }
+              seen++;
+            }
+          }
+          used[c]++;
+          return idx + 1;
+        });
+      }
+
+      // ── ENCRYPT ──────────────────────────────────────────────────────────
+      function encrypt() {
+        let text = document.getElementById("textE").value.replace(/ /g, "");
+        let key  = document.getElementById("keyE").value;
+        if (!text || !key) return;
+
+        let order = getOrder(key);
+        let cols  = order.length;
+        let rows  = Math.ceil(text.length / cols);
+
+        // Fill grid row by row (pad with empty)
+        let grid = [];
+        for (let r = 0; r < rows; r++) {
+          grid.push(text.slice(r * cols, (r + 1) * cols).split(""));
+        }
+
+        // Read columns in alphabetical order of key
+        let res = "";
+        for (let rank = 1; rank <= cols; rank++) {
+          let col = order.indexOf(rank);       // which physical column has this rank
+          for (let r = 0; r < rows; r++) {
+            if (grid[r][col] !== undefined) res += grid[r][col];
+          }
+        }
+        document.getElementById("outE").innerText = res;
+      }
+
+      // ── DECRYPT ──────────────────────────────────────────────────────────
+      function decrypt() {
+        let cipher = document.getElementById("textD").value;
+        let key    = document.getElementById("keyD").value;
+        if (!cipher || !key) return;
+
+        let order = getOrder(key);
+        let cols  = order.length;
+        let rows  = Math.ceil(cipher.length / cols);
+
+        // How many "short" columns exist (last rows may be empty)
+        let fullCells  = cols * rows;
+        let shortCount = fullCells - cipher.length;   // number of columns with (rows-1) chars
+
+        // A column is SHORT if its rank is among the last `shortCount` ranks,
+        // i.e. rank > (cols - shortCount)
+        function colLength(rank) {
+          return rank > cols - shortCount ? rows - 1 : rows;
+        }
+
+        // Fill columns in rank order (same order encryption read them)
+        let grid = Array.from({ length: rows }, () => Array(cols).fill(""));
+        let pos = 0;
+        for (let rank = 1; rank <= cols; rank++) {
+          let col = order.indexOf(rank);
+          let len = colLength(rank);
+          for (let r = 0; r < len; r++) {
+            grid[r][col] = cipher[pos++];
+          }
+        }
+
+        // Read rows
+        let res = "";
+        for (let r = 0; r < rows; r++) res += grid[r].join("");
+        document.getElementById("outD").innerText = res;
+      }
+
+      // ── SHOW PATTERN ─────────────────────────────────────────────────────
+      function showPattern(type) {
+        let text = type === "E"
+          ? document.getElementById("textE").value.replace(/ /g, "")
+          : document.getElementById("textD").value;
+        let key = type === "E"
+          ? document.getElementById("keyE").value
+          : document.getElementById("keyD").value;
+        if (!text || !key) return;
+
+        let order = getOrder(key);
+        let cols  = order.length;
+        let rows  = Math.ceil(text.length / cols);
+
+        let grid = Array.from({ length: rows }, (_, r) =>
+          text.slice(r * cols, (r + 1) * cols).split("")
+        );
+
+        let pattern = "";
+        pattern += key.toUpperCase().split("").map(c => c.padEnd(3," ")).join("") + "\n";
+        pattern += order.map(n => String(n).padEnd(3," ")).join("") + "\n";
+        for (let r = 0; r < rows; r++) {
+          let row = "";
+          for (let c = 0; c < cols; c++) {
+            row += (grid[r][c] ? grid[r][c] : " ").padEnd(3," ");
+          }
+          pattern += row + "\n";
+        }
+
+        let el = document.getElementById(type === "E" ? "patternE" : "patternD");
+        el.innerText = pattern;
+        el.classList.remove("show");
+        setTimeout(() => el.classList.add("show"), 50);
+      }
+    </script>
+  </body>
+</html>

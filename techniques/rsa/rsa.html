@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSA Cipher</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BACKGROUND */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at left, #a595c2, #0a0613);
+    color: white;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* SOFT MOVING GRID */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(224,179,255,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224,179,255,0.07) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+.grid {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    width: 200%;
+    height: 200%;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: moveGrid 20s linear infinite;
+}
+@keyframes moveGrid {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(-60px, -60px); }
+}
+
+.glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255,255,255,0.2), transparent 70%);
+    filter: blur(100px);
+    animation: glowMove 10s ease-in-out infinite alternate;
+    z-index: -1;
+    pointer-events: none;
+}
+@keyframes glowMove {
+    0%   { transform: translate(-150px, -100px); }
+    100% { transform: translate(200px, 150px); }
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at center, rgba(179,140,217,0.08), transparent 60%);
+}
+
+/* LAYOUT */
+.layout {
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: radial-gradient(circle at left, #a595c2, #0a0613);
+    backdrop-filter: blur(15px);
+    padding: 30px 20px;
+    animation: fadeUp 1s ease;
+    z-index: 100;
+}
+.sidebar h3 {
+    color: #f2f1f3;
+    margin-bottom: 20px;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+.menu a {
+    display: block;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+}
+.menu a:hover { background: rgba(255,255,255,0.1); }
+.menu .active { background: rgba(179,140,217,0.3); }
+
+/* MAIN */
+.main {
+    margin-left: 220px;
+    width: calc(100% - 220px);
+    padding-top: 60px;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    animation: fadeDown 1s ease;
+}
+header h1 {
+    font-size: clamp(36px, 6vw, 60px);
+    background: linear-gradient(90deg, #b38cd9, #e0b3ff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* EXPLORE BTN */
+.encrypt-btn {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 16px 32px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+    background: linear-gradient(90deg, #b38cd9, #e0b3ff, #594f6b);
+    box-shadow: 0 0 10px #b38cd9, 0 0 20px #e0b3ff;
+    transition: 0.3s;
+    animation: rise 2s forwards 1s;
+    opacity: 0;
+}
+@keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+}
+.encrypt-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 15px #b38cd9, 0 0 30px #e0b3ff, 0 0 60px #594f6b;
+}
+
+/* CONTAINER */
+.container {
+    width: 85%;
+    margin: auto;
+    padding-bottom: 60px;
+}
+
+/* CARD */
+.card {
+    background: rgba(255,255,255,0.05);
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    transition: 0.4s;
+    animation: fadeUp 1s ease;
+}
+.card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow:
+        0 0 5px #fff,
+        0 0 10px #947fa1,
+        0 0 20px #b38cd9,
+        0 0 40px #b0a2ba,
+        0 0 80px #573d69;
+}
+
+h2 {
+    color: #e0b3ff;
+    margin-bottom: 10px;
+}
+p { line-height: 1.8; color: #d7bde2; }
+
+/* LETTERS */
+.letters {
+    display: flex;
+    gap: 12px;
+    margin: 15px 0;
+    flex-wrap: wrap;
+}
+.letter {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(75,11,88,0.425);
+    font-weight: bold;
+    font-size: 14px;
+    color: #e0b3ff;
+    text-transform: uppercase;
+}
+.letter2 {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(221,153,234,0.489);
+    font-weight: bold;
+    font-size: 13px;
+    color: #1a0a2e;
+}
+.letter-highlight {
+    background: rgba(179,140,217,0.5);
+    border: 1px solid #e0b3ff;
+    color: #fff;
+}
+
+/* KEY PAIR DISPLAY */
+.key-pair {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+.key-box {
+    flex: 1;
+    min-width: 180px;
+    background: rgba(179,140,217,0.1);
+    border: 1px solid rgba(179,140,217,0.3);
+    border-radius: 14px;
+    padding: 16px;
+}
+.key-box h4 {
+    color: #e0b3ff;
+    margin-bottom: 8px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+.key-box p {
+    font-size: 13px;
+    font-family: monospace;
+    color: #d7bde2;
+    word-break: break-all;
+}
+.key-box.public  { border-color: rgba(224,179,255,0.5); }
+.key-box.private { border-color: rgba(120,80,160,0.6); }
+
+/* FORMULA */
+.formula {
+    background: rgba(87,61,105,0.35);
+    border-left: 3px solid #b38cd9;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-family: monospace;
+    font-size: 15px;
+    color: #e0b3ff;
+    letter-spacing: 0.5px;
+}
+
+/* TABLE */
+.rsa-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 14px;
+}
+.rsa-table th {
+    background: rgba(179,140,217,0.25);
+    color: #e0b3ff;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(179,140,217,0.3);
+}
+.rsa-table td {
+    padding: 10px 14px;
+    color: #d7bde2;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: monospace;
+}
+.rsa-table tr:hover td { background: rgba(179,140,217,0.08); }
+
+/* STEPS */
+.step {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 14px 0;
+    transition: 0.5s;
+}
+.step:hover { transform: translateX(50px); }
+.step-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+}
+.step-icon svg {
+    width: 100%;
+    height: 100%;
+    filter:
+        drop-shadow(0 0 10px #bda2d5)
+        drop-shadow(0 0 20px #e6e2e8);
+}
+.step p { color: #d7bde2; line-height: 1.6; }
+
+/* BADGE */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-right: 6px;
+}
+.badge.pub  { background: rgba(179,140,217,0.3); color: #e0b3ff; }
+.badge.priv { background: rgba(87,61,105,0.5);   color: #d7bde2; }
+
+/* ZIGZAG VISUAL (RSA flow) */
+.flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+.flow-box {
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+}
+.flow-box.msg   { background: rgba(75,11,88,0.5); color: #e0b3ff; border: 1px solid #b38cd9; }
+.flow-box.key   { background: rgba(179,140,217,0.2); color: #fff; border: 1px solid rgba(179,140,217,0.4); }
+.flow-box.out   { background: rgba(30,10,50,0.7); color: #e0b3ff; border: 1px solid #573d69; font-family: monospace; }
+.flow-arrow     { color: #b38cd9; font-size: 20px; }
+
+/* DIVIDER LABEL */
+.section-label {
+    color: #b38cd9;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 6px 0 4px;
+    opacity: 0.8;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; width: 100%; }
+    .navbar { left: 0; width: 100%; }
+    .navbar .nav-links { display: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="grid"></div>
+<div class="glow"></div>
+
+<div class="layout">
+
+<!-- NAVBAR -->
+
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3>RSA Cipher</h3>
+    <div class="menu">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#keygen">Key Generation</a>
+        <a href="#how">How it works</a>
+        <a href="#example">Example</a>
+        <a href="#steps">Steps</a>
+        <a href="#security">Security</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<header>
+    <h1>RSA Cipher</h1>
+    <a href="tryrsa.html" class="encrypt-btn">
+        ENCRYPT IT
+    </a>
+</header>
+
+<div class="container">
+
+<!-- ── OVERVIEW ───────────────────────────────── -->
+<div class="card" id="overview">
+    <h2>What is RSA Cipher?</h2>
+    <p>
+        RSA (Rivest–Shamir–Adleman) is one of the most widely used <strong style="color:#e0b3ff">asymmetric encryption</strong> algorithms in the world. Unlike classical ciphers that use the same key to encrypt and decrypt, RSA uses a <strong style="color:#e0b3ff">pair of mathematically linked keys</strong> — a public key for encryption and a private key for decryption. The security of RSA relies on the practical difficulty of <strong style="color:#e0b3ff">factoring the product of two large prime numbers</strong>.
+    </p>
+    <br>
+    <div class="key-pair">
+        <div class="key-box public">
+            <h4>🔓 Public Key (e, n)</h4>
+            <p>Shared with everyone. Used to <strong>encrypt</strong> messages. Anyone can lock a message with it.</p>
+        </div>
+        <div class="key-box private">
+            <h4>🔐 Private Key (d, n)</h4>
+            <p>Kept secret by the owner. Used to <strong>decrypt</strong> messages. Only the owner can unlock.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ── KEY GENERATION ─────────────────────────── -->
+<div class="card" id="keygen">
+    <h2>Key Generation</h2>
+    <p>RSA key generation follows a precise mathematical process. Here are the steps:</p>
+    <br>
+
+    <div class="section-label">Step 1 — Choose two distinct primes</div>
+    <div class="letters">
+        <div class="letter">p</div>
+        <div class="letter">=</div>
+        <div class="letter letter-highlight">61</div>
+        <div class="letter" style="width:auto;padding:0 10px;background:none;color:#d7bde2;font-size:13px;">and</div>
+        <div class="letter">q</div>
+        <div class="letter">=</div>
+        <div class="letter letter-highlight">53</div>
+    </div>
+
+    <div class="section-label">Step 2 — Compute n (modulus)</div>
+    <div class="formula">n = p × q = 61 × 53 = <strong>3233</strong></div>
+
+    <div class="section-label">Step 3 — Compute Euler's totient φ(n)</div>
+    <div class="formula">φ(n) = (p − 1)(q − 1) = 60 × 52 = <strong>3120</strong></div>
+
+    <div class="section-label">Step 4 — Choose public exponent e</div>
+    <p style="font-size:13px;">Choose e such that: <span style="color:#e0b3ff">1 &lt; e &lt; φ(n)</span> and <span style="color:#e0b3ff">gcd(e, φ(n)) = 1</span></p>
+    <div class="formula">e = <strong>17</strong> &nbsp;&nbsp; (since gcd(17, 3120) = 1 ✓)</div>
+
+    <div class="section-label">Step 5 — Compute private exponent d</div>
+    <p style="font-size:13px;">Find d such that: <span style="color:#e0b3ff">d × e ≡ 1 (mod φ(n))</span> — this is the modular inverse</p>
+    <div class="formula">d = 2753 &nbsp;&nbsp; (since 17 × 2753 mod 3120 = 1 ✓)</div>
+
+    <br>
+    <div class="key-pair">
+        <div class="key-box public">
+            <h4>🔓 Public Key</h4>
+            <p>(e = 17,  n = 3233)</p>
+        </div>
+        <div class="key-box private">
+            <h4>🔐 Private Key</h4>
+            <p>(d = 2753,  n = 3233)</p>
+        </div>
+    </div>
+</div>
+
+<!-- ── HOW IT WORKS ───────────────────────────── -->
+<div class="card" id="how">
+    <h2>How it Works</h2>
+    <p>RSA works on numbers. Each character in a message is converted to its ASCII number, then transformed mathematically using the key.</p>
+    <br>
+
+    <div class="section-label">🔒 Encryption Formula</div>
+    <div class="formula">C = M<sup>e</sup> mod n</div>
+    <p style="font-size:13px;">Where M is the message number, e is the public exponent, n is the modulus, and C is the ciphertext number.</p>
+
+    <br>
+    <div class="section-label">🔓 Decryption Formula</div>
+    <div class="formula">M = C<sup>d</sup> mod n</div>
+    <p style="font-size:13px;">Where C is the ciphertext, d is the private exponent, and n is the modulus.</p>
+
+    <br>
+    <div class="section-label">📬 Encryption Flow</div>
+    <div class="flow">
+        <div class="flow-box msg">Message "A"<br><small>ASCII = 65</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box key"><badge class="badge pub">PUBLIC KEY</badge><br><small>e=17, n=3233</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box out">65<sup>17</sup> mod 3233<br>= <strong>2790</strong></div>
+    </div>
+
+    <div class="section-label">📬 Decryption Flow</div>
+    <div class="flow">
+        <div class="flow-box out">Cipher<br><strong>2790</strong></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box key"><badge class="badge priv">PRIVATE KEY</badge><br><small>d=2753, n=3233</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box msg">2790<sup>2753</sup> mod 3233<br>= <strong>65 = "A"</strong></div>
+    </div>
+</div>
+
+<!-- ── EXAMPLE ───────────────────────────────── -->
+<div class="card" id="example">
+    <h2>Example</h2>
+    <p>Let's encrypt the word <strong style="color:#e0b3ff">"HI"</strong> using keys: e=17, d=2753, n=3233</p>
+    <br>
+
+    <div class="section-label">Plaintext</div>
+    <div class="letters">
+        <div class="letter">H</div>
+        <div class="letter">I</div>
+    </div>
+
+    <div class="section-label">Convert to ASCII</div>
+    <div class="letters">
+        <div class="letter2">72</div>
+        <div class="letter2">73</div>
+    </div>
+
+    <div class="section-label">Encrypt each number (M<sup>e</sup> mod n)</div>
+    <div class="formula">72<sup>17</sup> mod 3233 = <strong>2822</strong></div>
+    <div class="formula">73<sup>17</sup> mod 3233 = <strong>3042</strong></div>
+
+    <div class="section-label">Ciphertext (numbers)</div>
+    <div class="letters">
+        <div class="letter letter-highlight">2822</div>
+        <div class="letter letter-highlight">3042</div>
+    </div>
+
+    <div class="section-label">Decrypt back (C<sup>d</sup> mod n)</div>
+    <div class="formula">2822<sup>2753</sup> mod 3233 = <strong>72 → "H"</strong></div>
+    <div class="formula">3042<sup>2753</sup> mod 3233 = <strong>73 → "I"</strong></div>
+
+    <br>
+    <p style="color:#90ee90; font-size:14px;">✅ Original message "HI" recovered successfully!</p>
+
+    <br>
+    <div class="section-label">Full Calculation Table</div>
+    <table class="rsa-table">
+        <tr>
+            <th>Char</th>
+            <th>ASCII (M)</th>
+            <th>M<sup>e</sup> mod n</th>
+            <th>Cipher (C)</th>
+            <th>C<sup>d</sup> mod n</th>
+            <th>Decoded</th>
+        </tr>
+        <tr>
+            <td>H</td><td>72</td><td>72¹⁷ mod 3233</td><td>2822</td><td>2822²⁷⁵³ mod 3233</td><td>72 → H ✓</td>
+        </tr>
+        <tr>
+            <td>I</td><td>73</td><td>73¹⁷ mod 3233</td><td>3042</td><td>3042²⁷⁵³ mod 3233</td><td>73 → I ✓</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── STEPS ─────────────────────────────────── -->
+<div class="card" id="steps">
+    <h2>Step by Step</h2>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">1</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Choose two large prime numbers</strong> p and q. The security of RSA depends on how large these are. In real systems, they are 1024+ bits long.</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">2</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Compute n = p × q</strong>. This is the modulus used in both public and private keys. It's public knowledge.</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">3</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Calculate φ(n) = (p−1)(q−1)</strong>. This is Euler's totient — the count of numbers less than n that are coprime to n. It must stay secret.</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">4</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Choose public exponent e</strong> where gcd(e, φ(n)) = 1. Commonly 65537. This goes in the public key along with n.</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">5</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Find private exponent d</strong> using the Extended Euclidean Algorithm: d × e ≡ 1 (mod φ(n)). This is the modular inverse of e.</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">6</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Encrypt with public key:</strong> Convert your message to numbers (ASCII), then for each M compute C = M<sup>e</sup> mod n. Share C openly.</p>
+    </div>
+
+    <div class="step">
+        <div class="step-icon">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e0b3ff" stroke-width="4" fill="none"/>
+                <text x="50" y="60" text-anchor="middle" font-size="28" fill="#e0b3ff">7</text>
+            </svg>
+        </div>
+        <p><strong style="color:#e0b3ff">Decrypt with private key:</strong> For each cipher number C, compute M = C<sup>d</sup> mod n, then convert the number back to its character using ASCII.</p>
+    </div>
+</div>
+
+<!-- ── SECURITY ───────────────────────────────── -->
+<div class="card" id="security">
+    <h2>Why is RSA Secure?</h2>
+    <p>RSA security rests on a simple but powerful mathematical asymmetry:</p>
+    <br>
+
+    <div class="key-pair">
+        <div class="key-box public" style="border-color:rgba(224,179,255,0.4);">
+            <h4>✅ Easy to do</h4>
+            <p>Multiply two huge primes together: <br>p × q = n &nbsp;→&nbsp; takes milliseconds</p>
+        </div>
+        <div class="key-box private" style="border-color:rgba(255,100,100,0.3);">
+            <h4>❌ Almost impossible to reverse</h4>
+            <p>Factor n back into p and q &nbsp;→&nbsp; takes longer than the age of the universe with current computers</p>
+        </div>
+    </div>
+
+    <br>
+    <div class="section-label">Real-world key sizes</div>
+    <table class="rsa-table">
+        <tr><th>Key Size</th><th>Used For</th><th>Security Level</th></tr>
+        <tr><td>512-bit</td><td>Educational / demo</td><td style="color:#ff9999;">⚠️ Broken</td></tr>
+        <tr><td>1024-bit</td><td>Legacy systems</td><td style="color:#ffcc99;">⚠️ Weak</td></tr>
+        <tr><td>2048-bit</td><td>Standard web HTTPS</td><td style="color:#90ee90;">✅ Secure</td></tr>
+        <tr><td>4096-bit</td><td>High-security applications</td><td style="color:#90ee90;">✅ Very Secure</td></tr>
+    </table>
+
+    <br>
+    <div class="section-label">RSA in the real world</div>
+    <div class="letters" style="gap:10px;">
+        <div class="letter2" style="width:auto;padding:0 12px;font-size:12px;">HTTPS / TLS</div>
+        <div class="letter2" style="width:auto;padding:0 12px;font-size:12px;">Email PGP</div>
+        <div class="letter2" style="width:auto;padding:0 12px;font-size:12px;">SSH Keys</div>
+        <div class="letter2" style="width:auto;padding:0 12px;font-size:12px;">Digital Signatures</div>
+        <div class="letter2" style="width:auto;padding:0 12px;font-size:12px;">Blockchain</div>
+    </div>
+</div>
+
+</div><!-- /container -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+</body>
+</html>
