@@ -565,72 +565,40 @@ p {
   opacity: 1;
   top: -10px;
 }
-/* NAVBAR ONLY - isolated */
-.navbar {
-  flex-direction: row-reverse;
-  position: fixed; /* عشان يفضل فوق */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 60px;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 40px;
-
- background: radial-gradient(circle at left, whitesmoke, #0a0613);
- background:scroll;
-  backdrop-filter: blur(10px);
-
-  z-index: 9999;
-   opacity: 0;
-  transform: translateY(-80px);
-  animation: navSmooth 1s ease forwards;
-}@keyframes navSmooth {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* NAVBAR ONLY - isolated */.navbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:60px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 40px;
+backdrop-filter:blur(10px);
+z-index:999;
+animation: fadeDown 1s ease;
 }
 
-/* LOGO */
-.navbar .logo {
-  color: white;
-  font-size: 20px;
-  font-weight: bold;
-  margin-right: 100px;
+.nav-links{
+display:flex;
+gap:30px;
+list-style:none;
 }
 
-/* LINKS */
-.navbar .nav-links {
-  list-style: none;
-  display: flex;
-  gap: 30px;
-  margin-right:auto ;
+.nav-links a{
+text-decoration:none;
+color:white;
+padding:8px 15px;
+border-radius:20px;
+transition:.3s;
 }
 
-.navbar .nav-links a {
-  text-decoration: none;
-  padding: 8px 15px;
-  border-radius: 20px;
-  transition: 0.3s;
+.nav-links a:hover{
+background:#e0b3ff;
+color:#0a0613;
 }
 
-/* 🔥 HOVER نفس ستايلك */
-.navbar .nav-links a:hover {
-  background: #e0b3ff;
-  color:#0a0613;
-  text-shadow: 0 0 10px #e0b3ff;
-}
-
-/* MENU ICON */
-.navbar .menu-icon {
-  display: none;
-  color: white;
-  font-size: 22px;
-  cursor: pointer;
-}
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
